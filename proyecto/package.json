@@ -1,0 +1,8 @@
+{
+  "name": "stickeraudio-promo",
+  "private": true,
+  "description": "Render del video promocional de StickerAudio (WebGL 60fps + NVENC)",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

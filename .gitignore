@@ -1,0 +1,10 @@
+node_modules/
+entorno/
+temp/
+videos/*.mp4
+descarga/
+descarga.zip
+lanzador_nuevo.bat
+registro.txt
+proyecto/node_modules/
+proyecto/stills/
