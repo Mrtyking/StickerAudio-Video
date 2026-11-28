@@ -7,7 +7,7 @@ import {
   CMD_BAR_DEF, DISCORD_WIN_DEF, LIFT_QR_DEF, LIFT_PAIR_DEF,
   setSceneImages,
 } from './scenes_3d.js';
-import { drawMasterOverlay, setOverlayLogo } from './scenes_2d.js';
+import { drawMasterOverlay, setOverlayAssets } from './scenes_2d.js';
 
 const Q = new URLSearchParams(location.search);
 const W = 1920, H = 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
@@ -23,7 +23,7 @@ document.body.appendChild(renderer.domElement);
 
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 const scene = new THREE.Scene();
-const BGC = new THREE.Color('#F6F7FB');
+const BGC = new THREE.Color('#F5F5F7');
 const camera = new THREE.PerspectiveCamera(30, RW / RH, 0.3, 400);
 
 // ---------------------------------------------------------------- 3D Canvas Panel helper
@@ -175,9 +175,9 @@ function glowTex(size = 256) {
 }
 const GLOW = glowTex();
 const LIGHTS = [
-  [-9.5,  2.8, -7, 38, '#25D366', 0.048],
-  [10.2, -1.8, -7, 36, '#5865F2', 0.052],
-  [ 0.0,  3.5, -9, 32, '#8B5CF6', 0.036],
+  [-9.5,  2.8, -7, 38, '#FFFFFF', 0.042],
+  [10.2, -1.8, -7, 36, '#D4D4D8', 0.040],
+  [ 0.0,  3.5, -9, 32, '#A1A1AA', 0.032],
 ].map(([x, y, z, s, col, o]) => {
   const m = new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, opacity: o, depthWrite: false });
   const sp = new THREE.Sprite(m);
@@ -210,8 +210,8 @@ const pmat = new THREE.ShaderMaterial({
       vA = (0.35 + 0.65*seed) * smoothstep(0.5, 3., -mv.z); vS = seed; }`,
   fragmentShader: `uniform float uA; varying float vA; varying float vS;
     void main(){ float d = length(gl_PointCoord-.5)*2.; float a = smoothstep(1.,0.,d); a*=a;
-      vec3 c = mix(vec3(.145, .827, .40), vec3(.388, .40, .945), vS);
-      gl_FragColor = vec4(c*a*vA*0.52*uA, 1.); }`,
+      vec3 c = mix(vec3(.72, .72, .75), vec3(.96, .96, .98), vS);
+      gl_FragColor = vec4(c*a*vA*0.42*uA, 1.); }`,
 });
 const points = new THREE.Points(pgeo, pmat);
 points.renderOrder = -80;
@@ -466,13 +466,13 @@ const upP = mkPass(
   { tSrc: { value: null }, tAdd: { value: null }, uTx: { value: new THREE.Vector2() } }
 );
 
-// Studio sweep backdrop: Apple alabaster white ↔ Obsidian graphite with subtle emerald/blurple horizon
+// Studio sweep backdrop: Pure Apple alabaster white ↔ Pure neutral charcoal/obsidian with subtle silver horizon
 const bgP = mkPass(
   `uniform float uDark; uniform vec2 uRes; varying vec2 vUv;
    void main(){ vec2 p = vUv - vec2(.5, .58); p.x *= uRes.x / uRes.y; float r = length(p);
-     vec3 w = mix(vec3(1.), vec3(.935, .945, .968), smoothstep(.10, 1.15, r));
-     vec3 d = mix(vec3(.095, .105, .155), vec3(.026, .030, .052), smoothstep(.02, 1.05, r));
-     d += vec3(.015, .075, .065) * exp(-pow(vUv.y * 3.2, 2.)) * smoothstep(1.3, .1, abs(vUv.x - .5) * 2.);
+     vec3 w = mix(vec3(1.), vec3(.938, .938, .948), smoothstep(.10, 1.15, r));
+     vec3 d = mix(vec3(.135, .135, .148), vec3(.027, .027, .033), smoothstep(.02, 1.05, r));
+     d += vec3(.042, .042, .046) * exp(-pow(vUv.y * 3.2, 2.)) * smoothstep(1.3, .1, abs(vUv.x - .5) * 2.);
      gl_FragColor = vec4(mix(w, d, uDark), 1.); }`,
   { uDark: { value: 0 }, uRes: { value: new THREE.Vector2(RW, RH) } }
 );
@@ -560,7 +560,7 @@ function renderSub(t, jx, jy, seed) {
   for (let i = BL.length - 2; i >= 0; i--) { upP.u.tSrc.value = (i === BL.length - 2 ? BL[i + 1].d : BL[i + 1].u).texture; upP.u.tAdd.value = BL[i].d.texture; upP.u.uTx.value.set(1 / BL[i + 1].d.width, 1 / BL[i + 1].d.height); run(upP, BL[i].u); }
 
   finalP.u.uFocus.value = FOCUS; finalP.u.uAp.value = apQ; finalP.u.uMax.value = maxQ; finalP.u.uSeed.value = seed;
-  finalP.u.uCA.value = 0.003 + 0.020 * kick(t);
+  finalP.u.uCA.value = 0.0008 + 0.003 * kick(t);
   finalP.u.uBloom.value = lerp(0.11, 0.32, D);
   finalP.u.uVig.value = lerp(0.08, 0.32, D);
   if (t < 2.0) finalP.u.uFadeC.value.set(0.965, 0.969, 0.984);
@@ -631,8 +631,10 @@ async function decodeGif(buf) {
   try { await document.fonts.load('700 40px OUTFIT'); } catch {}
 
   const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
-  const nexoLogo = await loadImg('assets/nexoauth2-logo.png');
-  if (nexoLogo) setOverlayLogo(nexoLogo);
+  const [nexoLogo, shhhSheet] = await Promise.all([
+    loadImg('assets/nexoauth2-logo.png'),
+    loadImg('assets/shhh_sheet.jpg'),
+  ]);
 
   let bannerGif = null;
   try {
@@ -641,7 +643,8 @@ async function decodeGif(buf) {
   } catch (e) {
     console.warn('nobody.gif:', e.message);
   }
-  setSceneImages({ bannerGif, nexoLogo });
+  setOverlayAssets({ nexoLogo, shhhSheet });
+  setSceneImages({ bannerGif, nexoLogo, shhhSheet });
 
   // Interactive browser preview support when opened directly
   if (!location.search.includes('sub=')) renderFrame(0);

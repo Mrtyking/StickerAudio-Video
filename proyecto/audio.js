@@ -259,38 +259,32 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     }
   }
 
-  // SPECIAL HERO MOMENT (26.08s – 27.85s): When cursor taps the Sound Sticker in WhatsApp,
-  // a bright, unmistakable musical Sound-Sticker melody riff plays out of the sticker!
-  const stickerMelody = [
-    [0.00, 72, 0.12, -0.2],
-    [0.14, 76, 0.11,  0.2],
-    [0.28, 79, 0.13, -0.15],
-    [0.44, 83, 0.14,  0.25],
-    [0.66, 84, 0.15,  0.0],
-    [0.92, 79, 0.11, -0.2],
-    [1.12, 83, 0.13,  0.2],
-    [1.34, 88, 0.15,  0.0],
-  ];
-  for (const [dt, note, amp, pan] of stickerMelody) {
-    synthNote(musL, musR, TL.convert.soundBurst[0] + dt, 0.48, midi(note), amp, 'lead', pan);
+  // SPECIAL HERO MOMENTS: When cursor clicks the sticker's 🔇 -> 🔊 audio icon in Act 1 (1.70s) and Act 5 (25.38s),
+  // play the ACTUAL REAL AUDIO from ssstik.io_1795885755856.mov (shhh_10s.wav) synced 1:1 with the sticker's video frames!
+  const SHHH_HOOK = loadSfx('shhh_10s.wav', 0.0, 1.40, 0.16);
+  if (SHHH_HOOK) {
+    addSfx(SHHH_HOOK, TL.hook.hookAudio[0], -2.0, 0.0, 'start', 'suena el Sticker al pulsar icono de audio en Acto 1', 0.90);
   }
-  cues.push([TL.convert.soundBurst[0].toFixed(2), 'melodia musical del Sticker con Sonido en WhatsApp (48 kHz)']);
+  const SHHH_CLIP = loadSfx('shhh_10s.wav', 0.0, 2.52, 0.22);
+  if (SHHH_CLIP) {
+    addSfx(SHHH_CLIP, TL.convert.soundBurst[0], -1.5, 0.12, 'start', 'suena el audio real del Sticker con Sonido (shhh_10s.wav)', 0.90);
+  }
 
-  // Warm resolving finale chord on CTA (42.75s – 47.6s)
+  // Warm resolving finale chord on CTA (42.95s – 47.6s)
   [48, 60, 64, 67, 71, 74].forEach((m, i) => {
-    synthNote(musL, musR, TL.cta.logoIn[0] + 0.1, 4.5, midi(m), i === 0 ? 0.08 : 0.036, i === 0 ? 'bass' : 'epiano', -0.4 + i * 0.16);
+    synthNote(musL, musR, TL.cta.wordmark, 4.5, midi(m), i === 0 ? 0.08 : 0.036, i === 0 ? 'bass' : 'epiano', -0.4 + i * 0.16);
   });
 
   // =========================================================================
   // 2. FRAME-ACCURATE STUDIO FOLEY & MOTION GRAPHICS SFX
   // =========================================================================
-  // ACT 1: Hook + Morphing Aurora Pill + BAM Ignition
+  // ACT 1: Real Sticker Hook (Tap 🔇 -> 🔊 activates sticker audio!) + BAM Ignition
   const H = TL.hook;
   addSfx(WHOOSH_SHORT, H.line1, -12, -0.1, 'peak', 'aparece "Un sticker normal"');
-  addSfx(POP, H.muteCard + 0.06, -9, 0, 'onset', 'tarjeta de sticker mudo');
-  addSfx(WHOOSH_POOL, H.pillMorph[0] + 0.15, -8, 0, 'peak', 'morfosis a pildora aurora "no suena a nada."');
+  addSfx(POP, H.stickerIn + 0.06, -8.5, 0, 'onset', 'entra Sticker de WhatsApp en silencio');
+  addSfx(CLICK, H.tapIcon, -4.5, -0.1, 'onset', 'clic en el icono de sonido del sticker (activa audio)');
   addSfx(RISER, H.bam, -5, 0, 'peak', 'riser hacia ignicion sonica', 0.4);
-  addSfx(BASSCRACK, H.bam, -2.5, 0, 'onset', 'BAM: ignicion StickerAudio en estudio obsidiana', 0.85);
+  addSfx(BASSCRACK, H.bam, -2.5, 0, 'onset', 'BAM: Conoce StickerAudio en estudio obsidiana', 0.85);
   addSfx(HIT, H.bam + 0.01, -4, 0, 'onset', '', 0.7);
   addSfx(SNAP, H.bam, -7, 0, 'onset');
   addSfx(SPARKLE, H.meetText + 0.08, -11, 0.15, 'onset', 'brillo de marca "Conoce StickerAudio."');
@@ -383,8 +377,8 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   // ACT 10: Obsidian Apple × NexOAuth2 Finale & CTA
   const CT = TL.cta;
   addSfx(RISER, CT.in + 0.15, -8, 0, 'peak', 'transicion al cierre obsidiana');
-  addSfx(HIT, CT.logoIn[0] + 0.06, -4.5, 0, 'onset', 'emerge el icono metalico StickerAudio', 0.6);
-  addSfx(SPARKLE, CT.shine[0] + 0.18, -10, 0, 'onset', 'destello especular en la esquina doblada del sticker');
+  addSfx(HIT, CT.wordmark, -4.5, 0, 'onset', 'entra StickerAudio en cierre minimalista', 0.6);
+  addSfx(SPARKLE, CT.headline + 0.12, -10, 0, 'onset', 'revela Stickers con Sonido. Reimaginados.');
   addSfx(POP, CT.buttons + 0.08, -8, -0.2, 'onset', 'aparecen botones CTA');
   addSfx(DISCORD, CT.discordPing, -3.5, 0.28, 'onset', 'notificacion Discord: discord.gg/nexoauth2', 0.45);
   addSfx(CLICK, CT.clickPrimary, -5, -0.18, 'onset', 'clic final en Mrtyking / StickerAudio');
@@ -392,12 +386,14 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   // =========================================================================
   // 3. MASTERING: SMOOTH SIDECHAIN DUCKING + 35Hz HIGH-PASS + LOOKAHEAD LIMITER
   // =========================================================================
-  // Smooth sidechain envelope (5 ms attack, 160 ms release)
+  // Smooth sidechain envelope (5 ms attack, 180 ms release)
   let env = 0;
-  const att = Math.exp(-1 / (0.005 * SR)), rel = Math.exp(-1 / (0.16 * SR));
+  const att = Math.exp(-1 / (0.005 * SR)), rel = Math.exp(-1 / (0.18 * SR));
   const mixL = new Float64Array(N), mixR = new Float64Array(N);
   for (let i = 0; i < N; i++) {
-    const target = Math.min(0.68, sidechain[i]);
+    const tSec = i / SR;
+    const inStickerPlay = tSec >= TL.convert.soundBurst[0] - 0.05 && tSec <= TL.convert.soundBurst[1] + 0.08;
+    const target = inStickerPlay ? 0.88 : Math.min(0.68, sidechain[i]);
     env = target > env ? target + (env - target) * att : target + (env - target) * rel;
     const duck = 1 - env;
     mixL[i] = musL[i] * duck + sfxL[i];

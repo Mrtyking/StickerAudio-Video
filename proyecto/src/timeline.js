@@ -3,18 +3,17 @@
 export const FPS = 60;
 export const DUR = 48.0;
 
-// 10 distinct visual acts — never repeating the same layout twice in a row
 export const ACTS = [
-  ['hook',     0.00,  4.60], // 01 Kinetic hook + morphing aurora pill → BAM! Peeled-corner StickerAudio 3D mark
-  ['orbit',    4.60,  9.20], // 02 Hero 3D Titanium iPhone rising + 6 depth-sorted orbiting spec badges
-  ['discord',  9.20, 16.00], // 03 Macro /setuppanel bar → 3D Discord Components V2 window + 3D pop-out 4K QR & Pairing Code
-  ['ready',   16.00, 20.60], // 04 Macro /ready input → Giant Autopilot toggle switch + 8-group perimeter collage
-  ['convert', 20.60, 28.00], // 05 Left kinetic dot-roulette + Right aurora WhatsApp HD Sound Sticker conversion & live tap playback
-  ['daynight',28.00, 31.40], // 06 Architectural studio desk: Todo el Día ☀️ → Toda la Noche 🌙 (24/7 Veltramon)
-  ['wheel',   31.40, 34.60], // 07 High-speed vertical kinetic capability drum-roll wheel
-  ['servers', 34.60, 39.40], // 08 6-card Sound Sticker Bento split → 3D Discord /servers & /status multi-group telemetry
-  ['specs',   39.40, 42.60], // 09 Rising aurora bars + Giant Apple hardware-spec slam (512×512 · 48 kHz · PTS=0)
-  ['cta',     42.60, 48.00], // 10 Obsidian Apple × NexOAuth2 finale lockup + interactive CTA buttons
+  ['hook',     0.00,  4.60], // 01 Kinetic monochrome hook + obsidian capsule → Conoce StickerAudio (no fake logo)
+  ['orbit',    4.60,  9.20], // 02 Hero 3D Titanium iPhone (real iOS WhatsApp UI) + 6 monochrome badges
+  ['discord',  9.20, 16.00], // 03 Macro /setuppanel → 3D Discord Components V2 + 3D pop-out 4K QR & Pairing Code
+  ['ready',   16.00, 20.60], // 04 Macro /ready input → Giant Space-Black Auto-Sticker switch + 8-group monochrome collage
+  ['convert', 20.60, 28.00], // 05 Real WhatsApp 0:28 video → 10s auto-trim → Quoted Sound Sticker + click 🔇→🔊 plays real audio!
+  ['daynight',28.00, 31.40], // 06 Architectural monochrome studio desk: Todo el Día → Toda la Noche (24/7 Veltramon)
+  ['wheel',   31.40, 34.60], // 07 High-speed vertical kinetic capability wheel
+  ['servers', 34.60, 39.40], // 08 6-card monochrome Bento split → 3D Discord /servers & /status telemetry
+  ['specs',   39.40, 42.60], // 09 Monolithic graphite bars + Giant Apple hardware-spec slam (10s HD · 48 kHz · Nativo)
+  ['cta',     42.60, 48.00], // 10 Pure typographic Apple × NexOAuth2 finale (no fake logo) + white/obsidian CTA buttons
 ];
 
 export const actAt = t => {
@@ -24,26 +23,24 @@ export const actAt = t => {
 
 export const TL = {
   hook: {
-    line1: 0.14,
-    muteCard: 0.42,
-    pillMorph: [1.52, 1.92],
-    pillText: 1.72,
+    line1: 0.12,
+    stickerIn: 0.34,
+    tapIcon: 1.68,
+    hookAudio: [1.70, 3.12],
     bam: 3.18,
-    logoIn: [3.20, 3.85],
-    meetText: 3.55,
-    subText: 3.92,
+    meetText: 3.32,
+    subText: 3.74,
   },
   orbit: {
     in: 4.60,
     title: 4.72,
     phoneRise: [4.75, 5.65],
     badgesIn: 5.15,
-    wavePulse: 6.40,
   },
   discord: {
     in: 9.20,
     cmdPill: 9.28,
-    cmdType: [9.48, 10.02], // "/setuppanel"
+    cmdType: [9.48, 10.02],
     cmdEnter: 10.18,
     winIn: [10.30, 10.95],
     panelLand: 10.85,
@@ -56,7 +53,7 @@ export const TL = {
   ready: {
     in: 16.00,
     barIn: 16.08,
-    type: [16.28, 16.78], // "/ready"
+    type: [16.28, 16.78],
     sendClick: 16.98,
     morphToggle: [17.12, 17.55],
     switchFlip: 17.62,
@@ -65,17 +62,17 @@ export const TL = {
   },
   convert: {
     in: 20.60,
-    step0: 20.75, // 01 Envía video
-    videoArrive: 21.05,
-    step1: 22.30, // 02 Reacción ⏳
-    reactWait: 22.52,
-    step2: 23.75, // 03 Audio + WebP
-    xrayIn: [23.85, 25.25],
-    step3: 25.30, // 04 Toca y suena ✅
-    stickerLand: 25.45,
-    reactDone: 25.58,
-    tapClick: 26.05,
-    soundBurst: [26.08, 27.85],
+    step0: 20.75,      // 01 Envía cualquier video (0:28)
+    videoArrive: 21.00,
+    step1: 22.15,      // 02 Toma los primeros 10s
+    reactWait: 22.30,
+    xrayIn: [22.45, 24.45],
+    step2: 23.60,      // 03 Responde con el Sticker
+    stickerLand: 24.25,
+    reactDone: 24.40,
+    step3: 25.10,      // 04 Toca 🔇 y suena el audio real!
+    tapClick: 25.35,
+    soundBurst: [25.38, 27.88], // 2.50s of real shhh_10s.wav playback!
   },
   daynight: {
     in: 28.00,
@@ -93,36 +90,34 @@ export const TL = {
   },
   specs: {
     in: 39.40,
-    slam0: 39.55, // 512×512 HD
-    slam1: 40.55, // 48 kHz Opus
-    slam2: 41.55, // 0 Duplicados
+    slam0: 39.55,
+    slam1: 40.55,
+    slam2: 41.55,
   },
   cta: {
     in: 42.60,
-    logoIn: [42.72, 43.55],
-    shine: [43.95, 44.75],
-    wordmark: 43.40,
-    headline: 43.88,
-    buttons: 44.45,
-    clickPrimary: 45.85,
-    discordPing: 45.15,
+    wordmark: 42.95,
+    headline: 43.50,
+    buttons: 44.15,
+    discordPing: 44.95,
+    clickPrimary: 45.75,
   },
 };
 
 export const ROULETTE_STEPS = [
-  { t: 20.75, tag: '01', label: 'Envía tu video',       sub: 'MP4 o GIF hasta 15s · sin borrar el original', badge: 'MP4' },
-  { t: 22.30, tag: '02', label: 'Reacción al instante', sub: 'Confirmación inmediata mientras codifica',      badge: 'SYNC' },
-  { t: 23.75, tag: '03', label: 'WebP + Opus HD',       sub: '512×512 24fps + 48kHz sincronizados a PTS=0',   badge: '48kHz' },
-  { t: 25.30, tag: '04', label: 'Toca y suena',         sub: 'Sticker con Sonido nativo listo para todos',    badge: 'LIVE' },
+  { t: 20.75, tag: '01', label: 'Envía cualquier video', sub: 'Sin importar cuánto dure (ej. 0:28), sin borrarlo', badge: 'VIDEO' },
+  { t: 22.15, tag: '02', label: 'Primeros 10s + audio',  sub: 'Recorta los 10 primeros segundos en 512×512 HD',  badge: '10 SEG' },
+  { t: 23.60, tag: '03', label: 'Responde citándolo',    sub: 'Entrega el Sticker con Sonido listo en el chat',  badge: 'SYNC' },
+  { t: 25.10, tag: '04', label: 'Activa el sonido',      sub: 'Toca el botón de audio del sticker y escúchalo',  badge: 'AUDIO' },
 ];
 
 export const WHEEL_ITEMS = [
+  'Toma los primeros 10 segundos con audio',
   'Conserva el video original en el chat',
   'Deduplicación SHA-256 + doble stanza HEVC',
   'Multi-Grupo y Comunidades simultáneas',
   'Whitelist estricta por Servidor y Rol',
   'Cola asíncrona de 4 workers FFmpeg',
-  'Menos de 1 MB garantizado en WhatsApp',
 ];
 
 export const WORDS = [
@@ -130,7 +125,7 @@ export const WORDS = [
   [4.60,  'SONIDO'],
   [9.20,  'DISCORD'],
   [16.00, 'READY'],
-  [20.60, 'SYNC'],
+  [20.60, '10 SEG'],
   [28.00, '24 / 7'],
   [31.40, 'MOTOR'],
   [34.60, 'SERVERS'],
@@ -138,19 +133,18 @@ export const WORDS = [
   [42.60, 'AUDIO'],
 ];
 
-// Studio lighting curve: 0 = Apple gallery white (#F6F7FB), 1 = Obsidian graphite (#07080D)
 export const THEME = [
   [0.00,  0, 0.01],
-  [3.18,  1, 0.06], // BAM! Sonic ignition
-  [4.58,  0, 0.55], // White studio for 3D iPhone orbit
-  [9.18,  1, 0.65], // Graphite studio for Discord V2 3D panel
-  [15.95, 0, 0.55], // White studio for /ready Autopilot toggle + collage
-  [27.95, 0, 0.35], // Day studio desk
-  [29.55, 1, 0.70], // Night studio desk sweep
-  [31.35, 0, 0.45], // White studio for kinetic wheel + bento split
-  [36.70, 1, 0.55], // Graphite studio for 3D /servers telemetry
-  [39.35, 0, 0.40], // High-contrast white spec slam with aurora bars
-  [42.55, 1, 0.65], // Obsidian finale CTA
+  [3.18,  1, 0.06],
+  [4.58,  0, 0.55],
+  [9.18,  1, 0.65],
+  [15.95, 0, 0.55],
+  [27.95, 0, 0.35],
+  [29.55, 1, 0.70],
+  [31.35, 0, 0.45],
+  [36.70, 1, 0.55],
+  [39.35, 0, 0.40],
+  [42.55, 1, 0.65],
 ];
 
 export function darkAt(t) {
