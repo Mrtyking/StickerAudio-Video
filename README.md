@@ -15,8 +15,8 @@ Proyecto de video programático de alta precisión (**Apple Keynote × Kinetic M
     4. **Auto-Sticker `/ready` + Collage (`16.0s – 20.6s`):** Comando `/ready` que se transforma en un switch táctil gigante rodeado por un collage monocromático de 8 grupos activos.
     5. **Selector Cinético + Conversión Real de 10s (`20.6s – 28.0s`):** Ruleta vertical a la izquierda + chat real de WhatsApp iOS a la derecha mostrando cómo cualquier video (`0:28`) recorta automáticamente sus **primeros 10 segundos con audio**, responde citándolo con el Sticker con Sonido y suena en vivo al pulsar el icono `🔇 → 🔊`.
     6. **Todo el Día ☀️ / Toda la Noche 🌙 (`28.0s – 31.4s`):** Transición arquitectónica de iluminación de estudio para sesión permanente `24/7` en Veltramon.
-    7. **Rueda Cinética de Ingeniería (`31.4s – 34.6s`):** Tambor tipográfico vertical con deduplicación `SHA-256`, multi-grupo, whitelist de servidor/rol y cola de 4 workers FFmpeg.
-    8. **Bento Split + Telemetría en 3D (`34.6s – 39.4s`):** Cuadrícula Bento de 6 capacidades clave → vista multi-grupo y estado del sistema en vivo.
+    7. **Rueda Cinética de Experiencia (`31.4s – 34.6s`):** Tambor tipográfico vertical destacando recorte de 10s, conservación del video original, guardado en Favoritos y uso en cualquier chat.
+    8. **Bento Split + Favoritos de WhatsApp (`34.6s – 39.4s`):** Cuadrícula Bento de 6 categorías → demostración interactiva de **Añadir a Favoritos** para reutilizar los Stickers con Sonido en cualquier conversación.
     9. **Hardware Spec Slam (`39.4s – 42.6s`):** Columnas arquitectónicas en gris titanio + golpes tipográficos (`Primeros 10s` · `48 kHz Opus` · `100% Nativo`).
     10. **Cierre Obsidiana × NexOAuth2 (`42.6s – 48.0s`):** Tipografía minimalista `StickerAudio`, botones interactivos (`Mrtyking/StickerAudio` y `discord.gg/nexoauth2`) y firma `nexoauth2.com`.
 - **Diseño Sonoro Sincronizado (`proyecto/audio.js`):**

@@ -942,7 +942,7 @@ function drawAct7Wheel(ctx, t) {
     pos += E.outExpo(prog(t, W.snaps[i] - 0.04, W.snaps[i] + 0.18));
   }
 
-  txt(ctx, 'INGENIERÍA DE PRODUCCIÓN', 960, 126, 15, '#6E6E73', 800, 'center', 'JBM');
+  txt(ctx, 'EXPERIENCIA SIN LÍMITES', 960, 126, 15, '#6E6E73', 800, 'center', 'JBM');
 
   const centerX = 380, centerY = 544, spacing = 114;
 
@@ -1067,6 +1067,148 @@ function drawAct8Bento(ctx, t) {
 
     ctx.restore();
   });
+
+  ctx.restore();
+}
+
+// ============================================================================
+// ACT 8B (36.75s – 39.40s): USER SHOWCASE — SAVE TO WHATSAPP FAVORITES & USE ANYWHERE!
+// ============================================================================
+function drawAct8Favorites(ctx, t) {
+  const S = TL.servers;
+  if (t < S.panelSwitch - 0.10 || t > 39.45) return;
+  const inn = E.outExpo(prog(t, S.panelSwitch, S.panelSwitch + 0.45));
+  const out = E.inOut(prog(t, 39.05, 39.40));
+  const al = clamp(inn) * (1 - out);
+  if (al <= 0.01) return;
+
+  const clickT = 37.90;
+  const favDone = t >= clickT;
+  const prs = t >= clickT - 0.04 && t < clickT + 0.24
+    ? Math.sin(prog(t, clickT - 0.04, clickT + 0.24) * Math.PI)
+    : 0;
+
+  ctx.save();
+  ctx.globalAlpha = al;
+  ctx.translate(0, (1 - inn) * 28 - out * 24);
+
+  // Top Apple Headline
+  maskedHeadline(ctx, 'Guárdalos en Favoritos. Úsalos siempre.', 960, 148, 56, S.panelSwitch + 0.06, t, {
+    dark: 1,
+    mutedWords: [0, 1, 2],
+    weight: 800,
+  });
+  txt(ctx, 'Un toque en WhatsApp y el Sticker con Sonido queda listo para cualquier chat o grupo.', 960, 198, 22, '#98989F', 500, 'center', 'MAN');
+
+  // Left Card: Live Sound Sticker Preview (`StickerAudio` pack)
+  const lx = 476, ly = 268, lw = 372, lh = 492;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.52)';
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 18;
+  rr(ctx, lx, ly, lw, lh, 28);
+  ctx.fillStyle = '#18181D';
+  ctx.fill();
+  ctx.restore();
+
+  rr(ctx, lx + 0.75, ly + 0.75, lw - 1.5, lh - 1.5, 27.2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  drawWhatsAppStickerReply(ctx, lx + 28, ly + 26, lw - 56, 386, ASSETS.shhhSheet, {
+    sender: 'Demon',
+    clipTime: (t - S.panelSwitch) * 1.15 + 1.2,
+    audioActive: true,
+    timeLabel: '9:42 p. m.',
+  });
+
+  txt(ctx, 'Pack: StickerAudio', lx + lw / 2, ly + 440, 16, '#FFFFFF', 700, 'center', 'SORA');
+  txt(ctx, '10s HD  •  Sonido integrado', lx + lw / 2, ly + 465, 13, '#8E8E93', 600, 'center', 'JBM');
+
+  // Right Card: Authentic iOS WhatsApp Context Menu Sheet
+  const mx = 892, my = 326, mw = 548, mh = 368;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 20;
+  rr(ctx, mx, my, mw, mh, 26);
+  ctx.fillStyle = '#1F1F25';
+  ctx.fill();
+  ctx.restore();
+
+  rr(ctx, mx + 0.75, my + 0.75, mw - 1.5, mh - 1.5, 25.2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const menuRows = [
+    { icon: 'volume',   label: 'Reproducir sonido del sticker', sub: 'Audio Opus sincronizado', highlight: false },
+    { icon: 'sparkles', label: 'Añadir a Favoritos',            sub: 'Guárdalo en tu colección personal', highlight: true },
+    { icon: 'forward',  label: 'Enviar a cualquier chat',       sub: 'Comparte en grupos y mensajes directos', highlight: false },
+  ];
+
+  menuRows.forEach((r, idx) => {
+    const ry = my + 24 + idx * 108;
+    const isFav = r.highlight;
+    if (isFav) {
+      ctx.save();
+      ctx.translate(mx + mw / 2, ry + 48);
+      ctx.scale(1 - 0.025 * prs, 1 - 0.025 * prs);
+      ctx.translate(-(mx + mw / 2), -(ry + 48));
+      rr(ctx, mx + 16, ry, mw - 32, 96, 18);
+      ctx.fillStyle = favDone ? '#2C2C35' : '#26262E';
+      ctx.fill();
+      ctx.strokeStyle = favDone ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    } else if (idx > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(mx + 28, ry - 6, mw - 56, 1);
+    }
+
+    drawMinimalBadge(ctx, mx + 60, ry + 48, 52, r.icon, true);
+    txt(ctx, r.label, mx + 104, ry + 36, 19, '#FFFFFF', 700, 'left', 'SORA');
+    txt(ctx, r.sub, mx + 104, ry + 64, 14, '#98989F', 500, 'left', 'MAN');
+
+    if (isFav && favDone) {
+      const bp = E.outBack(prog(t, clickT, clickT + 0.32), 1.4);
+      ctx.save();
+      ctx.translate(mx + mw - 86, ry + 48);
+      ctx.scale(bp, bp);
+      rr(ctx, -60, -16, 120, 32, 16);
+      ctx.fillStyle = '#E4E4EA';
+      ctx.fill();
+      txt(ctx, '✓ GUARDADO', 0, 0, 11.5, '#09090B', 800, 'center', 'JBM');
+      ctx.restore();
+    }
+  });
+
+  // Bottom Confirmation Toast after clicking "Añadir a Favoritos"
+  if (favDone) {
+    const tp = E.outBack(prog(t, clickT + 0.05, clickT + 0.40), 1.35);
+    ctx.save();
+    ctx.globalAlpha *= clamp(tp);
+    ctx.translate(960, 842 + (1 - tp) * 18);
+    rr(ctx, -268, -25, 536, 50, 25);
+    ctx.fillStyle = '#141418';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ICON(ctx, 'check', -240, -10, 20, '#FFFFFF', 2.8);
+    txt(ctx, 'Sticker con Sonido guardado en tus Favoritos de WhatsApp', 14, 0, 15, '#F4F4F5', 600, 'center', 'MAN');
+    ctx.restore();
+  }
+
+  // Sleek Apple Pro cursor clicking "Añadir a Favoritos"
+  if (t >= 37.25 && t <= 38.85) {
+    const mv = E.inOut(prog(t, 37.28, clickT - 0.03));
+    const curX = lerp(mx + mw - 40, mx + mw * 0.56, mv);
+    const curY = lerp(my + mh + 40, my + 24 + 108 + 56, mv);
+    drawCursor(ctx, curX, curY, prs, 1.2);
+  }
 
   ctx.restore();
 }
@@ -1272,7 +1414,7 @@ export function drawMasterOverlay(ctx, t) {
   drawAct6DayNight(ctx, t);
   drawAct7Wheel(ctx, t);
   drawAct8Bento(ctx, t);
-  drawChapterCaption(ctx, t, 36.85, 39.25, 'GRUPOS & COMUNIDADES', 'Grupos activos, comunidades y estado del sistema sincronizados en vivo.', DK);
+  drawAct8Favorites(ctx, t);
   drawAct9Specs(ctx, t);
   drawAct10CTA(ctx, t);
 }

@@ -10,8 +10,8 @@ export const ACTS = [
   ['ready',   16.00, 20.60], // 04 Macro /ready input → Giant Space-Black Auto-Sticker switch + 8-group monochrome collage
   ['convert', 20.60, 28.00], // 05 Real WhatsApp 0:28 video → 10s auto-trim → Quoted Sound Sticker + click 🔇→🔊 plays real audio!
   ['daynight',28.00, 31.40], // 06 Architectural monochrome studio desk: Todo el Día → Toda la Noche (24/7 Veltramon)
-  ['wheel',   31.40, 34.60], // 07 High-speed vertical kinetic capability wheel
-  ['servers', 34.60, 39.40], // 08 6-card monochrome Bento split → 3D Discord /servers & /status telemetry
+  ['wheel',   31.40, 34.60], // 07 High-speed vertical kinetic user-experience wheel
+  ['servers', 34.60, 39.40], // 08 6-card monochrome Bento split → Save to WhatsApp Favorites & use anywhere!
   ['specs',   39.40, 42.60], // 09 Monolithic graphite bars + Giant Apple hardware-spec slam (10s HD · 48 kHz · Nativo)
   ['cta',     42.60, 48.00], // 10 Pure typographic Apple × NexOAuth2 finale (no fake logo) + white/obsidian CTA buttons
 ];
@@ -114,10 +114,10 @@ export const ROULETTE_STEPS = [
 export const WHEEL_ITEMS = [
   'Toma los primeros 10 segundos con audio',
   'Conserva el video original en el chat',
-  'Deduplicación SHA-256 + doble stanza HEVC',
-  'Multi-Grupo y Comunidades simultáneas',
-  'Whitelist estricta por Servidor y Rol',
-  'Cola asíncrona de 4 workers FFmpeg',
+  'Guárdalos en Favoritos con un solo toque',
+  'Úsalos en cualquier chat o comunidad',
+  'Acepta videos largos, cortos y GIFs',
+  'Conversión instantánea en alta definición',
 ];
 
 export const WORDS = [
@@ -127,8 +127,8 @@ export const WORDS = [
   [16.00, 'READY'],
   [20.60, '10 SEG'],
   [28.00, '24 / 7'],
-  [31.40, 'MOTOR'],
-  [34.60, 'GRUPOS'],
+  [31.40, 'SIMPLE'],
+  [34.60, 'FAVORITOS'],
   [39.40, 'ULTRA HD'],
   [42.60, 'AUDIO'],
 ];

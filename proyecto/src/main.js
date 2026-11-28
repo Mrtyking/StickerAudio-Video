@@ -245,14 +245,11 @@ const KEYS = [
   KW(13.55, [-0.6, -0.2, 1],16.8,-4,  2, 6.5),
   KW(14.85, [0.5, -0.2, 1],16.4,  5,  2, 6.5),
   KW(15.85, [0, 0, 0],     21.0,  0,  2, 5.0),
-  // Act 4–7: Studio backdrop glides gently behind 2D kinetic acts
+  // Act 4–8: Studio backdrop glides gently behind 2D user-facing acts
   KW(16.50, [0, 0, 0],     28.0, -3,  1, 3.5),
   KW(27.80, [0, 0, 0],     28.0,  3,  1, 3.5),
-  KW(36.50, [0, 0, 0],     24.0, -4,  2, 4.5),
-  // Act 8B: 3D Discord /servers & /status Telemetry Window
-  KW(37.05, [-0.6, 0.1, 0],18.2, -7,  3, 6.0),
-  KW(38.30, [ 1.1, 0.0, 0],16.6,  6,  2, 6.0),
-  KW(39.30, [ 0.0, 0.0, 0],21.5,  0,  2, 5.0),
+  KW(36.50, [0, 0, 0],     28.0, -2,  1, 3.5),
+  KW(39.30, [0, 0, 0],     29.0,  2,  1, 3.5),
   // Act 9–10: Specs & Obsidian CTA
   KW(40.00, [0, 0, 0],     32.0,  0,  2, 3.5),
   KW(DUR,   [0, 0, 0],     38.0,  0,  2, 3.0),
@@ -337,20 +334,12 @@ function animate(t) {
   // Act 3 & Act 8B: 3D Discord Window
   const d1In = E.outExpo(prog(t, 10.28, 10.92));
   const d1Out = E.inOut(prog(t, 15.55, 16.00));
-  const d2In = E.outExpo(prog(t, 36.70, 37.22));
-  const d2Out = E.inOut(prog(t, 39.05, 39.42));
   const winAct3 = d1In * (1 - d1Out);
-  const winAct8 = d2In * (1 - d2Out);
-  const winVis = Math.max(winAct3, winAct8);
+  const winVis = winAct3;
 
   discordP.opacity = winVis;
-  if (t < 25) {
-    discordP.group.position.set(0, 0.15, (1 - d1In) * -5.5 - d1Out * 4.0);
-    discordP.group.rotation.set((1 - d1In) * 0.22, (1 - d1In) * -0.28 + d1Out * 0.18, 0);
-  } else {
-    discordP.group.position.set(0, 0.15, (1 - d2In) * -5.0 - d2Out * 4.0);
-    discordP.group.rotation.set((1 - d2In) * 0.18, (1 - d2In) * 0.24, 0);
-  }
+  discordP.group.position.set(0, 0.15, (1 - d1In) * -5.5 - d1Out * 4.0);
+  discordP.group.rotation.set((1 - d1In) * 0.22, (1 - d1In) * -0.28 + d1Out * 0.18, 0);
 
   scene.updateMatrixWorld();
 

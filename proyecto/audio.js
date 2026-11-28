@@ -350,17 +350,16 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     addSfx(pitchShift(UI_CLICK || TICK, idx * 1.4), ts, -8.5, 0, 'onset', `rueda [${idx + 1}/6]: ${WHEEL_ITEMS[idx]}`);
   });
 
-  // ACT 8: 6-Card Bento Split -> 3D Discord /servers & /status Telemetry
+  // ACT 8: 6-Card Bento Split -> Save Sound Sticker to WhatsApp Favorites!
   const SV = TL.servers;
   addSfx(POP, SV.bentoIn + 0.04, -8, 0, 'onset', 'entra tarjeta central de formatos');
   addSfx(WHOOSH_SHORT, SV.bentoSplit + 0.12, -8, 0, 'peak', 'se divide en cuadricula Bento de 6 Sound Stickers');
   for (let i = 0; i < 6; i++) {
     addSfx(pitchShift(TILE_POOL.next(), i * 1.2), SV.bentoSplit + 0.05 + i * 0.04, -13, -0.4 + i * 0.16, 'onset');
   }
-  addSfx(WHOOSH_POOL, SV.panelSwitch + 0.08, -6.5, 0, 'peak', 'entra ventana 3D Discord /servers y /status');
-  for (let i = 0; i < 6; i++) {
-    addSfx(pitchShift(TICK, i * 1.5), SV.rowsIn + i * 0.11 + 0.04, -12, -0.25 + i * 0.08, 'onset', i === 0 ? 'cascada de grupos y comunidades autorizadas' : '');
-  }
+  addSfx(WHOOSH_POOL, SV.panelSwitch + 0.08, -6.5, 0, 'peak', 'escena Favoritos de WhatsApp');
+  addSfx(CLICK, 37.90, -5, 0.12, 'onset', 'clic en Añadir a Favoritos en WhatsApp');
+  addSfx(SUCCESS, 37.94, -6, 0.12, 'onset', 'Sticker con Sonido guardado en Favoritos', 0.35);
 
   // ACT 9: Rising Aurora Bars + 3 Giant Apple Spec Slams
   const SP = TL.specs;

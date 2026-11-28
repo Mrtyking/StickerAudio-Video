@@ -353,7 +353,6 @@ export const DISCORD_WIN_DEF = {
   tex: 2,
   draw(ctx, t) {
     const W = 1520, H = 920;
-    const isServersScene = t >= 36.4;
 
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.65)';
@@ -390,12 +389,12 @@ export const DISCORD_WIN_DEF = {
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.fillRect(74, 56, 246, 1);
 
-    txt(ctx, 'WHATSAPP BOT', 94, 86, 11.5, '#71717A', 800, 'left', 'MAN');
+    txt(ctx, 'STICKERAUDIO', 94, 86, 11.5, '#71717A', 800, 'left', 'MAN');
     const channels = [
-      ['sticker-sync', !isServersScene],
-      ['bot-telemetry', isServersScene],
-      ['grupos-activos', false],
-      ['logs-seguridad', false],
+      ['general', false],
+      ['sticker-sync', true],
+      ['clips-y-memes', false],
+      ['comunidad', false],
     ];
     channels.forEach(([name, active], idx) => {
       const cy = 108 + idx * 40;
@@ -419,10 +418,10 @@ export const DISCORD_WIN_DEF = {
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.fillRect(320, 56, 1200, 1);
     ICON(ctx, 'hash', 344, 17, 22, '#71717A', 2.2);
-    txt(ctx, isServersScene ? 'bot-telemetry' : 'sticker-sync', 374, 28, 17, '#FFFFFF', 700, 'left', 'SORA');
-    txt(ctx, isServersScene ? 'Live Authorized WhatsApp Groups & FFmpeg Queue' : 'WhatsApp Synchronization & HD Sound Stickers Panel', 524, 28, 14, '#8E8E93', 500);
+    txt(ctx, 'sticker-sync', 374, 28, 17, '#FFFFFF', 700, 'left', 'SORA');
+    txt(ctx, 'WhatsApp Synchronization & HD Sound Stickers Panel', 524, 28, 14, '#8E8E93', 500);
 
-    if (!isServersScene) {
+    {
       const D = TL.discord;
       const appear = E.outExpo(prog(t, D.panelLand - 0.15, D.panelLand + 0.45));
       ctx.save();
@@ -531,133 +530,6 @@ export const DISCORD_WIN_DEF = {
                      + (t >= D.clickPair && t < D.clickPair + 0.22 ? Math.sin(prog(t, D.clickPair, D.clickPair + 0.22) * Math.PI) : 0);
         drawCursor(ctx, curX, curY, clamp(cPress), 1.05);
       }
-
-      ctx.restore();
-    } else {
-      const S = TL.servers;
-      const pIn = E.outExpo(prog(t, S.panelSwitch, S.panelSwitch + 0.45));
-      ctx.save();
-      ctx.globalAlpha = pIn;
-      ctx.translate(0, (1 - pIn) * 24);
-
-      txt(ctx, 'StickerAudio Sync  •  ', 360, 88, 13.5, '#8E8E93', 500);
-      rr(ctx, 502, 76, 112, 24, 6);
-      ctx.fillStyle = '#27272A';
-      ctx.fill();
-      txt(ctx, 'MULTI-GROUP', 558, 88, 12, '#F4F4F5', 700, 'center', 'JBM');
-
-      const lx = 356, ly = 116, lw = 684, lh = 752;
-      rr(ctx, lx, ly, lw, lh, 14);
-      ctx.fillStyle = '#121215';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.stroke();
-      ctx.save(); rr(ctx, lx, ly, lw, lh, 14); ctx.clip();
-      ctx.fillStyle = '#E4E4E7'; ctx.fillRect(lx, ly, 4, lh);
-      ctx.restore();
-
-      txt(ctx, 'StickerAudio Sync — Active WhatsApp Servers', lx + 26, ly + 36, 20, '#FFFFFF', 800, 'left', 'SORA');
-      txt(ctx, 'Authorized WhatsApp groups & communities currently running Sound Stickers', lx + 26, ly + 62, 13.5, '#8E8E93', 500);
-
-      rr(ctx, lx + 26, ly + 88, 72, 24, 6); ctx.fillStyle = '#27272A'; ctx.fill();
-      txt(ctx, 'ONLINE', lx + 62, ly + 100, 12, '#FFFFFF', 800, 'center', 'JBM');
-      txt(ctx, '15550194820@s.whatsapp.net  •  Authorized Groups: 12', lx + 112, ly + 100, 14, '#D4D4D8', 600, 'left', 'JBM');
-
-      ctx.fillStyle = 'rgba(255,255,255,0.07)';
-      ctx.fillRect(lx + 24, ly + 128, lw - 44, 1);
-
-      const groups = [
-        ['01', 'Vault Clips & Sound',        'GROUP',     '148',   '12036301948201@g.us'],
-        ['02', 'NexOAuth2 Oficial HQ',       'COMMUNITY', '1,420', '12036319847120@g.us'],
-        ['03', 'Memes & Sound Stickers 24/7','GROUP',     '894',   '12036330192844@g.us'],
-        ['04', 'Anime & Edits Comunidad',    'SUBGROUP',  '368',   '12036341029384@g.us'],
-        ['05', 'VIP Creators Lounge',        'GROUP',     '245',   '12036355192011@g.us'],
-        ['06', 'Beats, Música & Productores','COMMUNITY', '780',   '12036367182930@g.us'],
-      ];
-
-      groups.forEach(([num, name, kind, members, jid], i) => {
-        const rp = E.outExpo(prog(t, S.rowsIn + i * 0.11, S.rowsIn + 0.45 + i * 0.11));
-        if (rp <= 0) return;
-        const gy = ly + 148 + i * 92 + (1 - rp) * 18;
-        ctx.save();
-        ctx.globalAlpha *= rp;
-        rr(ctx, lx + 24, gy, lw - 44, 78, 12);
-        ctx.fillStyle = '#19191E';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        rr(ctx, lx + 40, gy + 16, 36, 24, 6);
-        ctx.fillStyle = '#27272A';
-        ctx.fill();
-        txt(ctx, num, lx + 58, gy + 28, 12.5, '#E4E4E7', 800, 'center', 'JBM');
-
-        txt(ctx, name, lx + 88, gy + 28, 16, '#FFFFFF', 700);
-
-        rr(ctx, lx + lw - 156, gy + 15, 116, 24, 7);
-        ctx.fillStyle = kind === 'COMMUNITY' ? '#E4E4EA' : '#27272A';
-        ctx.fill();
-        txt(ctx, kind, lx + lw - 98, gy + 27, 11.5, kind === 'COMMUNITY' ? '#09090B' : '#D4D4D8', 800, 'center', 'JBM');
-
-        txt(ctx, `Members: ${members}   •   ID: ${jid}`, lx + 88, gy + 55, 12.5, '#8E8E93', 500, 'left', 'JBM');
-        ctx.restore();
-      });
-
-      txt(ctx, 'Manage authorization in WhatsApp with /ready and /unready  •  by NexOAuth2', lx + 26, ly + lh - 24, 12, '#8E8E93', 500);
-
-      const rx = 1064, ry = 116, rw = 420, rh = 420;
-      rr(ctx, rx, ry, rw, rh, 14);
-      ctx.fillStyle = '#121215';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.stroke();
-      ctx.save(); rr(ctx, rx, ry, rw, rh, 14); ctx.clip();
-      ctx.fillStyle = '#E4E4E7'; ctx.fillRect(rx, ry, 4, rh);
-      ctx.restore();
-
-      txt(ctx, 'System Status', rx + 26, ry + 36, 20, '#FFFFFF', 800, 'left', 'SORA');
-      txt(ctx, 'Live diagnostic overview', rx + 26, ry + 60, 13.5, '#8E8E93', 500);
-
-      const countVal = Math.round(lerp(24100, 24680, E.out(prog(t, S.rowsIn, S.rowsIn + 1.8))));
-      const stats = [
-        ['STATE',  'ONLINE · Baileys v7',            '#FFFFFF'],
-        ['TRIM',   'First 10s + Opus Audio',         '#D4D4D8'],
-        ['STATS',  `${countVal.toLocaleString('en-US')} Stickers`, '#FFFFFF'],
-        ['QUEUE',  '4 FFmpeg workers · 0 queued',    '#D4D4D8'],
-        ['GUARD',  'Guild & Role Whitelist ON',      '#A1A1AA'],
-      ];
-      stats.forEach(([k, val, col], idx) => {
-        const sy = ry + 96 + idx * 58;
-        rr(ctx, rx + 24, sy, rw - 44, 46, 10);
-        ctx.fillStyle = '#19191E';
-        ctx.fill();
-        txt(ctx, k, rx + 40, sy + 23, 12, '#71717A', 800, 'left', 'JBM');
-        txt(ctx, val, rx + rw - 38, sy + 23, 14, col, 700, 'right', 'JBM');
-      });
-
-      const sx = 1064, sy2 = 558, sw = 420, sh = 310;
-      rr(ctx, sx, sy2, sw, sh, 14);
-      ctx.fillStyle = '#121215';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.stroke();
-      ctx.save(); rr(ctx, sx, sy2, sw, sh, 14); ctx.clip();
-      ctx.fillStyle = '#71717A'; ctx.fillRect(sx, sy2, 4, sh);
-      ctx.restore();
-      ICON(ctx, 'shield', sx + 26, sy2 + 24, 28, '#E4E4E7', 2.2);
-      txt(ctx, 'Blindaje Anti-Duplicados', sx + 64, sy2 + 38, 18, '#FFFFFF', 800, 'left', 'SORA');
-      const guards = [
-        'Deduplicación síncrona de IDs',
-        'Filtro SHA-256 en media HD/HEVC',
-        'Auto-leave en servidores no autorizados',
-        'Control por rol en botones del panel',
-      ];
-      guards.forEach((g, idx) => {
-        const gy = sy2 + 84 + idx * 50;
-        ICON(ctx, 'check', sx + 28, gy, 18, '#FFFFFF', 2.8);
-        txt(ctx, g, sx + 56, gy + 9, 14.5, '#D4D4D8', 600);
-      });
 
       ctx.restore();
     }
