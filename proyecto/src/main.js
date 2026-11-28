@@ -555,13 +555,13 @@ function renderSub(t, jx, jy, seed) {
   const apQ = APER * (RH / 4) / 1080, maxQ = 11 * (RH / 4) / 540;
   dofP.u.uFocus.value = FOCUS; dofP.u.uAp.value = apQ; dofP.u.uMax.value = maxQ; dofP.u.tColor.value = rtQ.texture; run(dofP, rtDof);
 
-  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(0.92, 0.58, D); run(brightP, BL[0].d);
+  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(0.95, 0.92, D); run(brightP, BL[0].d);
   for (let i = 1; i < BL.length; i++) { downP.u.tSrc.value = BL[i - 1].d.texture; downP.u.uTx.value.set(1 / BL[i - 1].d.width, 1 / BL[i - 1].d.height); run(downP, BL[i].d); }
   for (let i = BL.length - 2; i >= 0; i--) { upP.u.tSrc.value = (i === BL.length - 2 ? BL[i + 1].d : BL[i + 1].u).texture; upP.u.tAdd.value = BL[i].d.texture; upP.u.uTx.value.set(1 / BL[i + 1].d.width, 1 / BL[i + 1].d.height); run(upP, BL[i].u); }
 
   finalP.u.uFocus.value = FOCUS; finalP.u.uAp.value = apQ; finalP.u.uMax.value = maxQ; finalP.u.uSeed.value = seed;
   finalP.u.uCA.value = 0.0008 + 0.003 * kick(t);
-  finalP.u.uBloom.value = lerp(0.11, 0.32, D);
+  finalP.u.uBloom.value = lerp(0.06, 0.11, D);
   finalP.u.uVig.value = lerp(0.08, 0.32, D);
   if (t < 2.0) finalP.u.uFadeC.value.set(0.965, 0.969, 0.984);
   else finalP.u.uFadeC.value.set(0.020, 0.024, 0.039);

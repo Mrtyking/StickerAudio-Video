@@ -131,8 +131,8 @@ function drawAct1Hook(ctx, t) {
     // 2. Hero Authentic WhatsApp Sound-Sticker Card (NO voice-note bar — real square sticker + top-left 🔇 → 🔊!)
     const sp = E.outBack(prog(t, H.stickerIn, H.stickerIn + 0.52), 1.25);
     if (sp > 0) {
-      const sw = 336, sh = 414;
-      const sx = 960 - sw / 2, sy = 344 + (1 - sp) * 36;
+      const sw = 316, sh = 434;
+      const sx = 960 - sw / 2, sy = 336 + (1 - sp) * 36;
       const popScale = (0.90 + 0.10 * sp) * (1 + 0.032 * tapPrs);
 
       ctx.save();
@@ -153,10 +153,10 @@ function drawAct1Hook(ctx, t) {
 
       const clipTime = audioOn ? (t - H.tapIcon) : 0.15;
       const { badgeX, badgeY } = drawWhatsAppStickerReply(ctx, sx, sy, sw, sh, ASSETS.shhhSheet, {
-        sender: 'Sticker Audio',
+        sender: 'Demon',
         clipTime,
         audioActive: audioOn,
-        timeLabel: '12:10 p. m.',
+        timeLabel: '9:41 p. m.',
       });
 
       // Clean status pill below the sticker showing state change: SIN SONIDO → SONIDO DEL STICKER ACTIVO
@@ -302,13 +302,13 @@ function drawAct2OrbitOverlay(ctx, t) {
 // ACT 4 (16.00s – 20.60s): MACRO /ready → SPACE-BLACK TOGGLE + MONOCHROME COLLAGE
 // ============================================================================
 const COLLAGE_CARDS = [
-  { x:  64, y:  62, w: 340, h: 196, title: 'Sticker Audio',   tag: 'Auto-Sticker ON',  dark: true,  icon: 'volume' },
+  { x:  64, y:  62, w: 340, h: 196, title: 'Vault Clips',     tag: 'Auto-Sticker ON',   dark: true,  icon: 'volume' },
   { x: 454, y:  42, w: 330, h: 168, title: 'Clips Virales',   tag: 'Primeros 10s HD',  dark: false, icon: 'video' },
   { x:1136, y:  42, w: 330, h: 168, title: 'Beats & Música',  tag: '48 kHz Opus',      dark: true,  icon: 'music' },
   { x:1516, y:  62, w: 340, h: 196, title: 'Comunidad VIP',   tag: '1,420 miembros',   dark: false, icon: 'users' },
   { x:  52, y: 442, w: 304, h: 204, title: 'Memes 24/7',      tag: '10s + Audio',      dark: false, icon: 'sparkles' },
   { x:1564, y: 442, w: 304, h: 204, title: 'Anime & Edits',   tag: '24 FPS WebP',      dark: true,  icon: 'sparkles' },
-  { x: 110, y: 822, w: 360, h: 196, title: 'Staff Oficial',   tag: '/addadmin listo',  dark: true,  icon: 'shield' },
+  { x: 110, y: 822, w: 360, h: 196, title: 'Gaming & Clips',  tag: 'Reacciones con voz', dark: true,  icon: 'zap' },
   { x:1450, y: 822, w: 360, h: 196, title: 'Fútbol & Reels',  tag: 'Sin borrar video', dark: false, icon: 'zap' },
 ];
 
@@ -598,8 +598,8 @@ function drawAct5Convert(ctx, t) {
   ctx.fillStyle = 'rgba(36, 36, 40, 0.88)'; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
   drawMinimalBadge(ctx, CX + 110, CY + 48, 38, 'volume', true);
-  txt(ctx, 'Sticker Audio', CX + 140, CY + 40, 17, '#FFFFFF', 700, 'left', 'MAN');
-  txt(ctx, 'Charlie , NexOAuth2, Popolin...', CX + 140, CY + 59, 12.5, '#98989F', 500, 'left', 'MAN');
+  txt(ctx, 'Vault Clips', CX + 140, CY + 40, 17, '#FFFFFF', 700, 'left', 'MAN');
+  txt(ctx, 'Demon, Kairo, Vex, Zeph...', CX + 140, CY + 59, 12.5, '#98989F', 500, 'left', 'MAN');
 
   rr(ctx, CX + CW - 104, CY + 23, 80, 50, 25);
   ctx.fillStyle = 'rgba(36, 36, 40, 0.88)'; ctx.fill();
@@ -607,18 +607,18 @@ function drawAct5Convert(ctx, t) {
   ICON(ctx, 'video', CX + CW - 88, CY + 37, 22, '#FFFFFF', 2);
   ICON(ctx, 'chevD', CX + CW - 56, CY + 40, 16, '#AEAEB2', 2.2);
 
-  // 1. Incoming/Sent Vertical Video Message on Left (`Charlie`, `0:28` video from ssstik.io!)
+  // 1. Incoming/Sent Vertical Video Message on Left (`Demon`, `0:28` video!)
   const vp = E.outBack(prog(t, CV.videoArrive, CV.videoArrive + 0.42), 1.25);
   if (vp > 0) {
     const vx = CX + 42, vy = CY + 96 + (1 - vp) * 30, vw = 286, vh = 436;
     ctx.save();
     ctx.globalAlpha *= clamp(vp * 1.4);
 
-    // Bubble container (#1C1C1E header strip + 9:16 portrait video, exact match to Screenshot #1!)
+    // Bubble container (#1E1E22 header strip + portrait video)
     rr(ctx, vx, vy, vw, vh, 22);
     ctx.fillStyle = '#1E1E22';
     ctx.fill();
-    txt(ctx, 'Charlie', vx + 16, vy + 21, 14.5, '#D4B499', 700, 'left', 'MAN');
+    txt(ctx, 'Demon', vx + 16, vy + 21, 14.5, '#E4E4E7', 700, 'left', 'MAN');
 
     ctx.save();
     rr(ctx, vx + 4, vy + 38, vw - 8, vh - 42, 18);
@@ -639,7 +639,7 @@ function drawAct5Convert(ctx, t) {
     // Bottom-left `📹 0:28` (shows bot accepts ANY length video and takes first 10s!) + bottom-right timestamp
     ICON(ctx, 'videoSolid', vx + 16, vy + vh - 27, 15, '#FFFFFF');
     txt(ctx, '0:28', vx + 36, vy + vh - 19, 13, '#FFFFFF', 700, 'left', 'JBM');
-    txt(ctx, '12:11 p. m.', vx + vw - 16, vy + vh - 19, 12, '#E5E5EA', 500, 'right', 'MAN');
+    txt(ctx, '9:41 p. m.', vx + vw - 16, vy + vh - 19, 12, '#E5E5EA', 500, 'right', 'MAN');
     ctx.restore();
 
     // Forward button circle on right of incoming video (exact match to Screenshot #1!)
@@ -718,28 +718,31 @@ function drawAct5Convert(ctx, t) {
       ? (t - CV.soundBurst[0])
       : ((t - CV.stickerLand) * 0.7) % 0.85;
 
-    const sx = CX + 536, sy = CY + 362, sw = 356, sh = 466;
+    const sx = CX + 548, sy = CY + 366, sw = 342, sh = 466;
     ctx.save();
     ctx.globalAlpha *= clamp(sp * 1.4);
     ctx.translate(0, (1 - sp) * 34);
 
     const { badgeX, badgeY } = drawWhatsAppStickerReply(ctx, sx, sy, sw, sh, ASSETS.shhhSheet, {
-      sender: 'Charlie',
+      sender: 'Demon',
       clipTime,
       audioActive,
-      timeLabel: '12:11 p. m.',
+      timeLabel: '9:42 p. m.',
     });
 
-    // Clean monochrome callout pill to the left of the sticker when audio is activated
+    // Clean dark obsidian callout pill to the left of the sticker when audio is activated (no white circle!)
     if (audioActive) {
       const cp = E.outBack(prog(t, CV.soundBurst[0], CV.soundBurst[0] + 0.35), 1.4);
       ctx.save();
       ctx.globalAlpha *= clamp(cp);
-      rr(ctx, sx - 252, sy + 188, 206, 48, 24);
-      ctx.fillStyle = '#F5F5F7';
+      rr(ctx, sx - 256, sy + 188, 210, 46, 23);
+      ctx.fillStyle = '#18181C';
       ctx.fill();
-      ICON(ctx, 'volume', sx - 232, sy + 201, 22, '#09090B', 2.3);
-      txt(ctx, '10s CON SONIDO', sx - 134, sy + 212, 13, '#09090B', 800, 'center', 'JBM');
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ICON(ctx, 'volume', sx - 234, sy + 200, 21, '#FFFFFF');
+      txt(ctx, '10s CON SONIDO', sx - 134, sy + 211, 12.5, '#FFFFFF', 800, 'center', 'JBM');
       ctx.restore();
     }
 
@@ -1252,7 +1255,7 @@ function drawAct10CTA(ctx, t) {
     mono(ctx, 22, 800);
     ctx.fillStyle = '#F5F5F7';
     spaced(ctx, 'nexoauth2.com', 960 + 18, 780, 2.5, 'center');
-    txt(ctx, 'Primeros 10s con audio  •  Baileys v7  •  Discord Components V2  •  by NexOAuth2', 960, 832, 17.5, '#8E8E93', 600, 'center', 'MAN');
+    txt(ctx, 'Primeros 10s con audio  •  WhatsApp & Discord Sync  •  by NexOAuth2', 960, 832, 17.5, '#8E8E93', 600, 'center', 'MAN');
     ctx.restore();
   }
 
@@ -1263,13 +1266,13 @@ export function drawMasterOverlay(ctx, t) {
   const DK = darkAt(t);
   drawAct1Hook(ctx, t);
   drawAct2OrbitOverlay(ctx, t);
-  drawChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD COMPONENTS V2', 'Panel /setuppanel con QR 4K, código de 8 dígitos y estado en vivo.', DK);
+  drawChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel con QR 4K, código de 8 dígitos y estado en vivo.', DK);
   drawAct4Ready(ctx, t);
   drawAct5Convert(ctx, t);
   drawAct6DayNight(ctx, t);
   drawAct7Wheel(ctx, t);
   drawAct8Bento(ctx, t);
-  drawChapterCaption(ctx, t, 36.85, 39.25, 'TELEMETRÍA MULTI-GRUPO', 'Comando /servers en vivo con grupos, comunidades y blindaje SHA-256.', DK);
+  drawChapterCaption(ctx, t, 36.85, 39.25, 'GRUPOS & COMUNIDADES', 'Grupos activos, comunidades y estado del sistema sincronizados en vivo.', DK);
   drawAct9Specs(ctx, t);
   drawAct10CTA(ctx, t);
 }

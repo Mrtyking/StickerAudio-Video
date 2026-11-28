@@ -93,8 +93,8 @@ export const IPHONE_DEF = {
     ctx.fillStyle = blob2;
     ctx.fillRect(31, 480, W - 62, 420);
 
-    // Top iOS Status Bar (`1:23` + Dynamic Island + signal/battery `97`)
-    txt(ctx, '1:23', 68, 54, 15, '#FFFFFF', 700, 'left', 'SORA');
+    // Top iOS Status Bar (`9:41` + Dynamic Island + signal/battery `100`)
+    txt(ctx, '9:41', 68, 54, 15, '#FFFFFF', 700, 'left', 'SORA');
     rr(ctx, W / 2 - 58, 39, 116, 30, 15);
     ctx.fillStyle = '#000000';
     ctx.fill();
@@ -108,24 +108,24 @@ export const IPHONE_DEF = {
     rr(ctx, 384, 45, 34, 17, 6);
     ctx.fillStyle = '#F5F5F7';
     ctx.fill();
-    txt(ctx, '97', 401, 53.5, 10.5, '#09090B', 800, 'center', 'JBM');
+    txt(ctx, '100', 401, 53.5, 10, '#09090B', 800, 'center', 'JBM');
 
-    // Authentic iOS WhatsApp Liquid-Glass Floating Pills Header (exact match to screenshots!)
+    // Authentic iOS WhatsApp Liquid-Glass Floating Pills Header
     // 1) Back circle `<`
     ctx.beginPath(); ctx.arc(64, 102, 21, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(36, 36, 40, 0.88)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
     ICON(ctx, 'chevL', 53, 91, 22, '#FFFFFF', 2.4);
 
-    // 2) Center group capsule: `Sticker Audio` / `Charlie , NexOAuth2, Popolin...`
+    // 2) Center group capsule: `Vault Clips` / `Demon, Kairo, Vex, Zeph...`
     rr(ctx, 94, 80, 266, 44, 22);
     ctx.fillStyle = 'rgba(36, 36, 40, 0.88)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.stroke();
     drawMinimalBadge(ctx, 117, 102, 34, 'volume', true);
-    txt(ctx, 'Sticker Audio', 142, 95, 14.5, '#FFFFFF', 700, 'left', 'MAN');
-    txt(ctx, 'Charlie, NexOAuth2, Popolin...', 142, 112, 11, '#98989F', 500, 'left', 'MAN');
+    txt(ctx, 'Vault Clips', 142, 95, 14.5, '#FFFFFF', 700, 'left', 'MAN');
+    txt(ctx, 'Demon, Kairo, Vex, Zeph...', 142, 112, 11, '#98989F', 500, 'left', 'MAN');
 
     // 3) Right video call pill `📹 ⌄`
     rr(ctx, 368, 80, 68, 44, 22);
@@ -136,7 +136,7 @@ export const IPHONE_DEF = {
     ICON(ctx, 'video', 380, 92, 20, '#FFFFFF', 2);
     ICON(ctx, 'chevD', 405, 95, 15, '#AEAEB2', 2.2);
 
-    // ---- MESSAGE 1: Sent 0:28 Video Bubble (Screenshot #3: guy pointing, `📹 0:28`, `12:09 p. m. ✓✓`, check reaction!) ----
+    // ---- MESSAGE 1: Sent 0:28 Video Bubble ----
     const vx = 204, vy = 140, vw = 230, vh = 322;
     ctx.save();
     rr(ctx, vx, vy, vw, vh, 20);
@@ -153,10 +153,10 @@ export const IPHONE_DEF = {
     ctx.fillStyle = 'rgba(225, 225, 230, 0.86)'; ctx.fill();
     ICON(ctx, 'play', vx + vw / 2 - 12, vy + vh / 2 - 13, 26, '#1C1C1E');
 
-    // Bottom metadata: `📹 0:28` & `12:09 p. m. ✓✓`
+    // Bottom metadata: `📹 0:28` & `9:41 p. m. ✓✓`
     ICON(ctx, 'videoSolid', vx + 12, vy + vh - 24, 13, '#FFFFFF');
     txt(ctx, '0:28', vx + 29, vy + vh - 17, 11.5, '#FFFFFF', 700, 'left', 'JBM');
-    txt(ctx, '12:09 p. m.', vx + vw - 28, vy + vh - 17, 10.5, '#E5E5EA', 500, 'right', 'MAN');
+    txt(ctx, '9:41 p. m.', vx + vw - 28, vy + vh - 17, 10.5, '#E5E5EA', 500, 'right', 'MAN');
     ICON(ctx, 'check2', vx + vw - 25, vy + vh - 24, 13, '#E5E5EA', 2);
     ctx.restore();
 
@@ -172,11 +172,11 @@ export const IPHONE_DEF = {
     ICON(ctx, 'check', vx + vw - 33, vy + vh - 2, 14, '#FFFFFF', 2.8);
 
     // ---- MESSAGE 2: Authentic Quoted Sound-Sticker Reply (playing live 10s shhh clip!) ----
-    drawWhatsAppStickerReply(ctx, 256, 486, 178, 286, IMAGES.shhhSheet, {
-      sender: 'Tú',
+    drawWhatsAppStickerReply(ctx, 224, 488, 210, 290, IMAGES.shhhSheet, {
+      sender: 'Demon',
       clipTime: (t * 1.15) % 9.5,
       audioActive: true,
-      timeLabel: '12:10 p. m.',
+      timeLabel: '9:42 p. m.',
     });
 
     // Bottom iOS WhatsApp Input Bar (`+`, capsule with sticker icon, camera, mic circle)
@@ -216,7 +216,7 @@ export const ORBIT_BADGES_META = [
   { title: 'Primeros 10s',   sub: 'Recorte automático + audio', icon: 'clock',    dark: true,  pos: [-4.55,  1.15,  1.4], rot: [ 0.03,  0.16, -0.03] },
   { title: 'Opus 48 kHz',    sub: 'Audio 64 kbps nítido',       icon: 'volume',   dark: false, pos: [ 4.65,  1.25,  1.1], rot: [ 0.03, -0.16,  0.03] },
   { title: '512 × 512 HD',   sub: 'Lanczos · 24 FPS',           icon: 'sparkles', dark: false, pos: [-4.85, -1.35,  2.1], rot: [-0.02,  0.19,  0.02] },
-  { title: 'Discord V2',     sub: '/setuppanel & /servers',     icon: 'discord',  dark: true,  pos: [ 4.85, -1.25,  1.9], rot: [-0.02, -0.18, -0.02] },
+  { title: 'Panel Discord',  sub: '/setuppanel · QR 4K',        icon: 'discord',  dark: true,  pos: [ 4.85, -1.25,  1.9], rot: [-0.02, -0.18, -0.02] },
   { title: 'Baileys v7',     sub: 'Multi-Grupo 24/7',           icon: 'users',    dark: false, pos: [-4.35, -3.75, -0.8], rot: [-0.04,  0.13,  0.02] },
   { title: '100% Nativo',    sub: 'Toca el audio y suena',      icon: 'whatsapp', dark: true,  pos: [ 4.45, -3.65, -0.6], rot: [-0.04, -0.13, -0.02] },
 ];
@@ -337,7 +337,7 @@ export const CMD_BAR_DEF = {
     ctx.scale(1 - 0.09 * press, 1 - 0.09 * press);
     ctx.translate(-(kx + 46), -(ky + 24));
     rr(ctx, kx, ky, 92, 48, 12);
-    ctx.fillStyle = press > 0.05 ? '#D4D4D8' : '#F4F4F5';
+    ctx.fillStyle = press > 0.05 ? '#D4D4D8' : '#E4E4EA';
     ctx.fill();
     txt(ctx, 'ENTER ↵', kx + 46, ky + 24, 14.5, '#09090B', 800, 'center', 'JBM');
     ctx.restore();
@@ -467,7 +467,7 @@ export const DISCORD_WIN_DEF = {
       ctx.arc(cx + cw - 178, cy + 47, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = onlineK > 0.5 ? '#FFFFFF' : '#A1A1AA';
       ctx.fill();
-      txt(ctx, onlineK > 0.5 ? 'SESSION ONLINE' : 'COMPONENTS V2', cx + cw - 164, cy + 47, 11.5, '#FFFFFF', 800, 'left', 'JBM');
+      txt(ctx, onlineK > 0.5 ? 'SESSION ONLINE' : 'SYNC PANEL', cx + cw - 164, cy + 47, 11.5, '#FFFFFF', 800, 'left', 'JBM');
 
       txt(ctx, 'StickerAudio Sync', cx + 24, cy + 266, 24, '#FFFFFF', 800, 'left', 'SORA');
       txt(ctx, 'WhatsApp Synchronization & Sound Stickers', cx + 24, cy + 292, 14, '#8E8E93', 600);
@@ -513,9 +513,9 @@ export const DISCORD_WIN_DEF = {
         ctx.scale(1 - 0.06 * prs, 1 - 0.06 * prs);
         ctx.translate(-(bx + bw / 2), -(by + bh / 2));
         rr(ctx, bx, by, bw, bh, 9);
-        ctx.fillStyle = isPrimary ? '#F4F4F5' : (prs > 0.1 ? '#3F3F46' : '#27272A');
+        ctx.fillStyle = isPrimary ? (prs > 0.1 ? '#D4D4DC' : '#E4E4EA') : (prs > 0.1 ? '#3F3F46' : '#27272A');
         ctx.fill();
-        txt(ctx, btnLbl, bx + bw / 2, by + bh / 2, 14, isPrimary ? '#09090B' : '#F4F4F5', 700, 'center', 'MAN');
+        txt(ctx, btnLbl, bx + bw / 2, by + bh / 2, 14.5, isPrimary ? '#09090B' : '#F4F4F5', 800, 'center', 'MAN');
         ctx.restore();
       });
 
@@ -540,11 +540,11 @@ export const DISCORD_WIN_DEF = {
       ctx.globalAlpha = pIn;
       ctx.translate(0, (1 - pIn) * 24);
 
-      txt(ctx, 'Mrtyking used ', 360, 88, 13.5, '#8E8E93', 500);
-      rr(ctx, 456, 76, 82, 24, 6);
+      txt(ctx, 'StickerAudio Sync  •  ', 360, 88, 13.5, '#8E8E93', 500);
+      rr(ctx, 502, 76, 112, 24, 6);
       ctx.fillStyle = '#27272A';
       ctx.fill();
-      txt(ctx, '/servers', 497, 88, 13, '#F4F4F5', 700, 'center', 'JBM');
+      txt(ctx, 'MULTI-GROUP', 558, 88, 12, '#F4F4F5', 700, 'center', 'JBM');
 
       const lx = 356, ly = 116, lw = 684, lh = 752;
       rr(ctx, lx, ly, lw, lh, 14);
@@ -561,13 +561,13 @@ export const DISCORD_WIN_DEF = {
 
       rr(ctx, lx + 26, ly + 88, 72, 24, 6); ctx.fillStyle = '#27272A'; ctx.fill();
       txt(ctx, 'ONLINE', lx + 62, ly + 100, 12, '#FFFFFF', 800, 'center', 'JBM');
-      txt(ctx, '52155849201@s.whatsapp.net  •  Authorized Servers: 12', lx + 112, ly + 100, 14, '#D4D4D8', 600, 'left', 'JBM');
+      txt(ctx, '15550194820@s.whatsapp.net  •  Authorized Groups: 12', lx + 112, ly + 100, 14, '#D4D4D8', 600, 'left', 'JBM');
 
       ctx.fillStyle = 'rgba(255,255,255,0.07)';
       ctx.fillRect(lx + 24, ly + 128, lw - 44, 1);
 
       const groups = [
-        ['01', 'Sticker Audio',              'GROUP',     '148',   '12036329481029@g.us'],
+        ['01', 'Vault Clips & Sound',        'GROUP',     '148',   '12036301948201@g.us'],
         ['02', 'NexOAuth2 Oficial HQ',       'COMMUNITY', '1,420', '12036319847120@g.us'],
         ['03', 'Memes & Sound Stickers 24/7','GROUP',     '894',   '12036330192844@g.us'],
         ['04', 'Anime & Edits Comunidad',    'SUBGROUP',  '368',   '12036341029384@g.us'],
@@ -596,7 +596,7 @@ export const DISCORD_WIN_DEF = {
         txt(ctx, name, lx + 88, gy + 28, 16, '#FFFFFF', 700);
 
         rr(ctx, lx + lw - 156, gy + 15, 116, 24, 7);
-        ctx.fillStyle = kind === 'COMMUNITY' ? '#F4F4F5' : '#27272A';
+        ctx.fillStyle = kind === 'COMMUNITY' ? '#E4E4EA' : '#27272A';
         ctx.fill();
         txt(ctx, kind, lx + lw - 98, gy + 27, 11.5, kind === 'COMMUNITY' ? '#09090B' : '#D4D4D8', 800, 'center', 'JBM');
 
@@ -744,7 +744,7 @@ export const LIFT_PAIR_DEF = {
     ctx.restore();
 
     txt(ctx, 'WhatsApp Pairing Code', 38, 48, 20, '#FFFFFF', 800, 'left', 'SORA');
-    txt(ctx, 'Target number: +52 1 55 8492 0194', 38, 74, 13.5, '#A1A1AA', 600, 'left', 'JBM');
+    txt(ctx, 'Target number: +1 (555) 019-4820', 38, 74, 13.5, '#A1A1AA', 600, 'left', 'JBM');
 
     rr(ctx, 38, 102, 414, 112, 16);
     ctx.fillStyle = '#09090B';

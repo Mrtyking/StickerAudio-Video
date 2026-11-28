@@ -128,7 +128,7 @@ export const WORDS = [
   [20.60, '10 SEG'],
   [28.00, '24 / 7'],
   [31.40, 'MOTOR'],
-  [34.60, 'SERVERS'],
+  [34.60, 'GRUPOS'],
   [39.40, 'ULTRA HD'],
   [42.60, 'AUDIO'],
 ];

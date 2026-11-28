@@ -145,17 +145,84 @@ for (const [k, arr] of Object.entries(STROKE_ICONS)) ICON_PATHS[k] = arr.map(d =
 
 const FILLED_ICONS = {
   play: new Path2D('M8 5.2 19.2 12 8 18.8V5.2z'),
-  videoSolid: new Path2D('M3 6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v3.2l4.2-2.6a.8.8 0 0 1 1.2.7v9.4a.8.8 0 0 1-1.2.7L16 14.8V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z'),
+  // Apple SF Symbol `video.fill` (rounded camera body + separated lens cone, exact iOS WhatsApp quote icon)
+  videoSolid: new Path2D(
+    rectP(2.5, 5.5, 12.2, 13, 2.8) +
+    ' M16.4 9.6 20.6 6.9A1.1 1.1 0 0 1 22.3 7.8v8.4a1.1 1.1 0 0 1-1.7.9L16.4 14.4V9.6z'
+  ),
+  // Apple SF Symbol `arrowshape.turn.up.right.fill` (curved solid share/forward arrow in WhatsApp)
+  forward: new Path2D(
+    'M13.6 4.6a.9.9 0 0 1 1.54-.64l6.2 6.02a1.1 1.1 0 0 1 0 1.58l-6.2 6.02a.9.9 0 0 1-1.54-.64v-3.18' +
+    'c-4.75 0-8.18 1.52-10.35 4.58-.38.53-1.21.21-1.12-.44C2.85 11.72 6.72 8.05 13.6 7.82V4.6z'
+  ),
   discord: new Path2D('M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.865-.608 1.25-1.845-.277-3.68-.277-5.487 0-.164-.394-.406-.875-.618-1.25a.077.077 0 00-.078-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 00.031.056c2.053 1.508 4.041 2.423 5.993 3.03a.078.078 0 00.084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 00-.042-.106c-.652-.248-1.274-.55-1.872-.892a.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.078-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 01.079.01c.12.098.246.198.373.292a.077.077 0 01-.007.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 00.084.029c1.961-.607 3.95-1.522 6.002-3.03a.077.077 0 00.032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.029zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z'),
   whatsapp: new Path2D('M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 00-3.49-8.42Z'),
   github: new Path2D('M12 .3a12 12 0 00-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0012 .3'),
 };
 
+// Apple SF Symbols solid speaker cone paths (24×24 coordinate space):
+// Centered cone (`x = 5.0..16.2`) for `speaker.slash.fill`, and left-shifted cone (`x = 2.8..13.2`) for `speaker.wave.2.fill`
+const SF_SPEAKER_CENTER = new Path2D(
+  'M5.0 10.2 C5.0 9.25 5.75 8.5 6.7 8.5 L9.55 8.5 L14.45 4.45 C15.25 3.78 16.4 4.35 16.4 5.38 ' +
+  'L16.4 18.62 C16.4 19.65 15.25 20.22 14.45 19.55 L9.55 15.5 L6.7 15.5 C5.75 15.5 5.0 14.75 5.0 13.8 Z'
+);
+const SF_SPEAKER_WAVE = new Path2D(
+  'M2.8 10.2 C2.8 9.25 3.55 8.5 4.5 8.5 L7.2 8.5 L11.85 4.55 C12.65 3.88 13.8 4.45 13.8 5.48 ' +
+  'L13.8 18.52 C13.8 19.55 12.65 20.12 11.85 19.45 L7.2 15.5 L4.5 15.5 C3.55 15.5 2.8 14.75 2.8 13.8 Z'
+);
+
 export function ICON(ctx, name, x, y, size, color, lw = 2.1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 24, size / 24);
-  if (FILLED_ICONS[name]) {
+
+  if (name === 'speakerSlash' || name === 'mute') {
+    // True Apple SF Symbol `speaker.slash.fill`: solid speaker cleanly bisected by a 45° gap + crisp rounded slash!
+    ctx.fillStyle = color;
+    // Lower-left solid half (below gap `y - x >= 3.15`)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-4, -0.85);
+    ctx.lineTo(24.85, 28);
+    ctx.lineTo(-4, 28);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fill(SF_SPEAKER_CENTER);
+    ctx.restore();
+
+    // Upper-right solid cone tip (above gap `x - y >= 3.15`)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-0.85, -4);
+    ctx.lineTo(28, 24.85);
+    ctx.lineTo(28, -4);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fill(SF_SPEAKER_CENTER);
+    ctx.restore();
+
+    // Crisp 45° diagonal slash bar
+    ctx.beginPath();
+    ctx.moveTo(4.1, 4.1);
+    ctx.lineTo(19.9, 19.9);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.15;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  } else if (name === 'volume') {
+    // True Apple SF Symbol `speaker.wave.2.fill`: solid speaker cone + two crisp rounded sound waves
+    ctx.fillStyle = color;
+    ctx.fill(SF_SPEAKER_WAVE);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(12.0, 12, 4.4, -0.68, 0.68);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(12.0, 12, 8.0, -0.74, 0.74);
+    ctx.stroke();
+  } else if (FILLED_ICONS[name]) {
     ctx.fillStyle = color;
     ctx.fill(FILLED_ICONS[name]);
   } else if (ICON_PATHS[name]) {
@@ -184,6 +251,7 @@ export function drawMinimalBadge(ctx, cx, cy, size, iconName = 'volume', darkSur
 }
 
 // Draw exact photographic frame from shhh_sheet.jpg (15 cols x 10 rows = 150 frames @ 15 fps = first 10.0s of ssstik.io video!)
+// Crops the built-in top/bottom black letterbox bars from the source TikTok clip so stickers & thumbnails render edge-to-edge cleanly!
 export function drawShhhFrame(ctx, sheet, clipTimeSec, x, y, w, h, { radius = 14, fit = 'cover' } = {}) {
   ctx.save();
   if (radius > 0 && fit !== 'contain') { rr(ctx, x, y, w, h, radius); ctx.clip(); }
@@ -192,121 +260,168 @@ export function drawShhhFrame(ctx, sheet, clipTimeSec, x, y, w, h, { radius = 14
     ctx.fillRect(x, y, w, h);
   }
 
+  let rect = { dx: x, dy: y, dw: w, dh: h };
   if (sheet && sheet.width > 0) {
     const COLS = 15, ROWS = 10, TOTAL = 150, FPS_SHEET = 15;
-    const fw = sheet.width / COLS, fh = sheet.height / ROWS;
+    const cellW = sheet.width / COLS, cellH = sheet.height / ROWS;
     const sec = ((clipTimeSec % 10) + 10) % 10;
     const idx = Math.min(TOTAL - 1, Math.floor(sec * FPS_SHEET));
     const col = idx % COLS, row = Math.floor(idx / COLS);
-    const sx = col * fw, sy = row * fh;
+    // Trim baked-in top 14.2% & bottom 14.2% black bars from source video
+    const sx = col * cellW + 2;
+    const fw = cellW - 4;
+    const sy = row * cellH + cellH * 0.142;
+    const fh = cellH * 0.716;
 
     if (fit === 'contain') {
       const scale = Math.min(w / fw, h / fh);
       const dw = fw * scale, dh = fh * scale;
       const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+      rect = { dx, dy, dw, dh };
       ctx.save();
-      rr(ctx, dx, dy, dw, dh, Math.min(4, radius));
+      rr(ctx, dx, dy, dw, dh, Math.min(6, radius));
       ctx.clip();
       ctx.drawImage(sheet, sx, sy, fw, fh, dx, dy, dw, dh);
       ctx.restore();
     } else {
       const scale = Math.max(w / fw, h / fh);
       const dw = fw * scale, dh = fh * scale;
-      ctx.drawImage(sheet, sx, sy, fw, fh, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+      rect = { dx, dy, dw, dh };
+      ctx.drawImage(sheet, sx, sy, fw, fh, dx, dy, dw, dh);
     }
   }
   ctx.restore();
+  return rect;
 }
 
-// Authentic WhatsApp Sound-Sticker Top-Left Speaker Button (exact match to screenshots: dark circle with 🔇 -> 🔊!)
-export function drawStickerAudioBadge(ctx, cx, cy, r, active = false) {
+// Authentic WhatsApp Sound-Sticker Top-Left Speaker Button:
+// ALWAYS translucent dark circle (`rgba(28, 28, 30, 0.74)` — NEVER white background!) with pure white SF Symbol (`🔇` -> animated `🔊`)!
+export function drawStickerAudioBadge(ctx, cx, cy, r, active = false, animTime = 0) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = active ? '#F5F5F7' : 'rgba(24, 24, 27, 0.82)';
+  ctx.fillStyle = 'rgba(28, 28, 31, 0.74)';
   ctx.fill();
-  ctx.strokeStyle = active ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
 
-  const isz = r * 1.08;
+  const isz = r * 1.16;
   if (active) {
-    ICON(ctx, 'volume', cx - isz / 2, cy - isz / 2, isz, '#09090B', 2.3);
+    // Solid white SF Symbol speaker cone + live animated sound waves on its right side!
+    ctx.save();
+    ctx.translate(cx - isz / 2, cy - isz / 2);
+    ctx.scale(isz / 24, isz / 24);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill(SF_SPEAKER_WAVE);
+
+    const pulse1 = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(animTime * 13));
+    const pulse2 = 0.30 + 0.70 * (0.5 + 0.5 * Math.sin(animTime * 13 - 1.15));
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.25;
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${pulse1.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(12.0, 12, 4.4, -0.68, 0.68);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${pulse2.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(12.0, 12, 8.0, -0.74, 0.74);
+    ctx.stroke();
+    ctx.restore();
   } else {
-    ICON(ctx, 'speakerSlash', cx - isz / 2, cy - isz / 2, isz, '#F5F5F7', 2.2);
+    ICON(ctx, 'speakerSlash', cx - isz / 2, cy - isz / 2, isz, '#FFFFFF');
   }
   ctx.restore();
 }
 
-// Authentic WhatsApp Quoted Sound-Sticker Bubble (exact match to screenshots 1, 2, 3!)
+// Authentic WhatsApp Quoted Sound-Sticker Bubble (1:1 match to user's iOS WhatsApp cat & shhh screenshots!)
 export function drawWhatsAppStickerReply(ctx, x, y, w, h, sheet, {
-  sender = 'Tú',
+  sender = 'Demon',
   clipTime = 0,
   audioActive = false,
-  timeLabel = '12:10 p. m.',
+  timeLabel = '9:41 p. m.',
 } = {}) {
   ctx.save();
-  // Outer dark-grey WhatsApp sticker-reply container (#2C2C2E)
+  const br = Math.round(clamp(w * 0.092, 18, 24));
+
+  // Outer dark-grey WhatsApp sticker-reply container (#2F2F33) + subtle iOS bottom-right bubble tail
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.38)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 8;
-  rr(ctx, x, y, w, h, 22);
-  ctx.fillStyle = '#2C2C2E';
+  ctx.shadowColor = 'rgba(0,0,0,0.36)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 7;
+  rr(ctx, x, y, w, h, br);
+  ctx.fillStyle = '#2F2F33';
+  ctx.fill();
+  // Subtle iOS WhatsApp sent-message corner tail on bottom-right
+  ctx.beginPath();
+  ctx.moveTo(x + w - br * 0.6, y + h - 2);
+  ctx.quadraticCurveTo(x + w + 2, y + h, x + w + 6, y + h + 3);
+  ctx.quadraticCurveTo(x + w - 1, y + h - 8, x + w - 1, y + h - br * 0.75);
+  ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // 1. Top Quoted Video Header inside the bubble
-  const qx = x + 8, qy = y + 8, qw = w - 16, qh = 66;
+  // 1. Top Quoted Video Header inside the bubble (proportionally scaled to `w`)
+  const pad = Math.round(clamp(w * 0.034, 6.5, 10));
+  const qx = x + pad, qy = y + pad, qw = w - pad * 2;
+  const qh = Math.round(clamp(w * 0.245, 50, 74));
+  const qr = Math.round(clamp(w * 0.064, 12, 16));
+
   ctx.save();
-  rr(ctx, qx, qy, qw, qh, 15);
+  rr(ctx, qx, qy, qw, qh, qr);
   ctx.clip();
-  ctx.fillStyle = '#3A3A3D';
+  ctx.fillStyle = '#3E3E43';
   ctx.fillRect(qx, qy, qw, qh);
   // Left white quote stripe
+  const stripeW = Math.max(3.8, w * 0.017);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(qx, qy, 4.5, qh);
+  ctx.fillRect(qx, qy, stripeW, qh);
+
   // Sender + "📹 Video"
-  txt(ctx, sender, qx + 16, qy + 22, 15, '#FFFFFF', 700, 'left', 'MAN');
-  ICON(ctx, 'videoSolid', qx + 16, qy + 36, 15, '#AEAEB2');
-  txt(ctx, 'Video', qx + 36, qy + 44, 13.5, '#AEAEB2', 500, 'left', 'MAN');
+  const txX = qx + stripeW + Math.round(qh * 0.19);
+  const senderSz = clamp(qh * 0.255, 12.5, 17);
+  const subSz = clamp(qh * 0.225, 11.5, 15);
+  const icSz = clamp(qh * 0.26, 13, 17);
+  txt(ctx, sender, txX, qy + qh * 0.34, senderSz, '#FFFFFF', 700, 'left', 'MAN');
+  ICON(ctx, 'videoSolid', txX, qy + qh * 0.68 - icSz * 0.5, icSz, '#98989F');
+  txt(ctx, 'Video', txX + icSz + 5, qy + qh * 0.69, subSz, '#B4B4BC', 500, 'left', 'MAN');
+
   // Right square thumbnail of frame 0 of the source video!
   drawShhhFrame(ctx, sheet, 0.15, qx + qw - qh, qy, qh, qh, { radius: 0, fit: 'cover' });
   ctx.restore();
 
-  // 2. Animated Sound Sticker square below quote header (512x512 contain inside bubble, just like Screenshot #3!)
-  const padTop = qy + qh + 8;
-  const stSize = Math.min(w - 28, h - (padTop - y) - 30);
-  const stX = x + (w - stSize) / 2;
-  const stY = padTop;
+  // 2. Clean 4:5 Portrait Sticker centered snugly below quote header (zero black bars, zero bottom dead space!)
+  const stTop = qy + qh + Math.round(clamp(w * 0.036, 7, 12));
+  const footH = Math.round(clamp(w * 0.105, 22, 32));
+  const availH = Math.max(80, (y + h - footH) - stTop);
+  const availW = w - Math.round(w * 0.21);
+  const stX = x + (w - availW) / 2;
 
-  drawShhhFrame(ctx, sheet, clipTime, stX, stY, stSize, stSize, { radius: 10, fit: 'contain' });
+  const { dx, dy } = drawShhhFrame(ctx, sheet, clipTime, stX, stTop, availW, availH, { radius: 5, fit: 'contain' });
 
-  // Top-left speaker toggle circle overlapping top-left corner of sticker (exact WhatsApp placement!)
-  const badgeR = Math.max(17, stSize * 0.095);
-  const bx = x + 28, by = padTop + badgeR + 2;
-  drawStickerAudioBadge(ctx, bx, by, badgeR, audioActive);
-
-  // Subtle live monochrome sound bars next to badge when audio is active
-  if (audioActive) {
-    for (let i = 0; i < 4; i++) {
-      const bh = 6 + 12 * Math.abs(Math.sin(clipTime * 16 + i * 1.1));
-      rr(ctx, bx + badgeR + 8 + i * 6, by - bh / 2, 3.5, bh, 1.75);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-    }
-  }
+  // Compact top-left dark translucent speaker circle cleanly inset inside the modal on the sticker's top-left corner!
+  const badgeR = Math.round(clamp(w * 0.062, 13.5, 20));
+  const bx = Math.max(x + pad + badgeR + 6, dx + badgeR * 0.58);
+  const by = dy + badgeR * 0.88;
+  drawStickerAudioBadge(ctx, bx, by, badgeR, audioActive, clipTime);
 
   // Bottom-right timestamp + double checkmarks (`12:10 p. m. ✓✓`)
-  txt(ctx, timeLabel, x + w - 34, y + h - 15, 12, '#AEAEB2', 500, 'right', 'MAN');
-  ICON(ctx, 'check2', x + w - 30, y + h - 23, 15, '#AEAEB2', 2);
+  const tsSz = clamp(w * 0.043, 10.5, 13.5);
+  const chkSz = clamp(w * 0.052, 12.5, 16.5);
+  const tsY = y + h - footH * 0.46;
+  txt(ctx, timeLabel, x + w - pad - chkSz - 5, tsY, tsSz, '#A1A1AA', 500, 'right', 'MAN');
+  ICON(ctx, 'check2', x + w - pad - chkSz - 1, tsY - chkSz * 0.52, chkSz, '#A1A1AA', 2);
 
-  // Forward icon circle to the left of the bubble (as in screenshots!)
+  // Forward icon circle to the left of the bubble (solid curved share arrow)
+  const fwdR = Math.round(clamp(w * 0.066, 14, 20));
+  const fwdX = x - fwdR - Math.round(w * 0.042);
+  const fwdY = y + h * 0.54;
   ctx.beginPath();
-  ctx.arc(x - 24, y + h * 0.56, 16, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(60, 60, 67, 0.72)';
+  ctx.arc(fwdX, fwdY, fwdR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(72, 72, 78, 0.78)';
   ctx.fill();
-  ICON(ctx, 'forward', x - 33, y + h * 0.56 - 9, 18, '#E5E5EA', 2.2);
+  const fwdIc = fwdR * 1.12;
+  ICON(ctx, 'forward', fwdX - fwdIc / 2, fwdY - fwdIc / 2, fwdIc, '#F2F2F7');
 
   ctx.restore();
   return { badgeX: bx, badgeY: by, badgeR };
