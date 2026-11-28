@@ -18,7 +18,7 @@ Proyecto de video programático de alta precisión (**Apple Keynote × Kinetic M
     7. **Rueda Cinética de Experiencia (`31.4s – 34.6s`):** Tambor tipográfico vertical destacando recorte de 10s, conservación del video original, guardado en Favoritos y uso en cualquier chat.
     8. **Bento Split + Favoritos de WhatsApp (`34.6s – 39.4s`):** Cuadrícula Bento de 6 categorías → demostración interactiva de **Añadir a Favoritos** para reutilizar los Stickers con Sonido en cualquier conversación.
     9. **Hardware Spec Slam (`39.4s – 42.6s`):** Columnas arquitectónicas en gris titanio + golpes tipográficos (`Primeros 10s` · `48 kHz Opus` · `100% Nativo`).
-    10. **Cierre Obsidiana × NexOAuth2 (`42.6s – 48.0s`):** Tipografía minimalista `StickerAudio`, botones interactivos (`Mrtyking/StickerAudio` y `discord.gg/nexoauth2`) y firma `nexoauth2.com`.
+    10. **Cierre Obsidiana × NexOAuth2 (`42.6s – 48.0s`):** Tipografía minimalista `StickerAudio`, botón interactivo centrado (`discord.gg/nexoauth2`) y firma `nexoauth2.com`.
 - **Diseño Sonoro Sincronizado (`proyecto/audio.js`):**
   - Lee directamente `proyecto/src/timeline.js` para alinear al milisegundo cada tecla, clic, whoosh, switch, el **audio real de los primeros 10 segundos del sticker** al activar `🔊` en WhatsApp y la notificación de Discord con limitador *lookahead* a `-1.5 dBFS` (`48 kHz` estéreo).
 

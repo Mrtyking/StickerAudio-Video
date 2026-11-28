@@ -1346,45 +1346,31 @@ function drawAct10CTA(ctx, t) {
     ctx.scale(bp, bp);
     ctx.translate(-960, -662);
 
-    const b1x = 960 - 418, b1y = 626, bw = 398, bh = 72;
+    const bw = 420, bh = 72, bx = 960 - bw / 2, by = 626;
     ctx.save();
-    ctx.translate(b1x + bw / 2, b1y + bh / 2);
-    ctx.scale(1 - 0.06 * prs, 1 - 0.06 * prs);
-    ctx.translate(-(b1x + bw / 2), -(b1y + bh / 2));
+    ctx.translate(960, by + bh / 2);
+    ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
+    ctx.translate(-960, -(by + bh / 2));
     ctx.save();
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.22)';
-    ctx.shadowBlur = 32 + 16 * prs;
-    ctx.shadowOffsetY = 6;
-    rr(ctx, b1x, b1y, bw, bh, 18);
-    ctx.fillStyle = '#F5F5F7';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 8;
+    rr(ctx, bx, by, bw, bh, 20);
+    ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
     ctx.fill();
     ctx.restore();
-    ICON(ctx, 'github', b1x + 34, b1y + 22, 28, '#09090B');
-    txt(ctx, 'Mrtyking / StickerAudio', b1x + 76, b1y + 36, 20, '#09090B', 800, 'left', 'SORA');
-    ICON(ctx, 'arrow', b1x + bw - 48, b1y + 24, 24, '#09090B', 2.6);
-    ctx.restore();
-
-    const b2x = 960 + 20, b2y = 626;
-    ctx.save();
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 6;
-    rr(ctx, b2x, b2y, bw, bh, 18);
-    ctx.fillStyle = '#18181C';
-    ctx.fill();
-    ctx.restore();
-    rr(ctx, b2x + 0.75, b2y + 0.75, bw - 1.5, bh - 1.5, 17.2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 19.2);
+    ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.22)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ICON(ctx, 'discord', b2x + 52, b2y + 22, 28, '#F5F5F7');
-    txt(ctx, 'discord.gg/nexoauth2', b2x + 96, b2y + 36, 21, '#F5F5F7', 700, 'left', 'SORA');
+    ICON(ctx, 'discord', bx + 48, by + 22, 28, '#F5F5F7');
+    txt(ctx, 'discord.gg/nexoauth2', bx + 92, by + 36, 21, '#F5F5F7', 700, 'left', 'SORA');
+    ICON(ctx, 'arrow', bx + bw - 50, by + 24, 23, '#D4D4D8', 2.4);
     ctx.restore();
 
     if (t >= 45.15 && t <= 46.55) {
       const mv = E.outQuint(prog(t, 45.15, 45.68));
-      drawCursor(ctx, lerp(960, b1x + bw * 0.62, mv), lerp(790, b1y + bh * 0.6, mv), prs, 1.15);
+      drawCursor(ctx, lerp(1080, bx + bw * 0.62, mv), lerp(790, by + bh * 0.62, mv), prs, 1.15);
     }
 
     ctx.restore();

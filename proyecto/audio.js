@@ -379,8 +379,8 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   addSfx(HIT, CT.wordmark, -4.5, 0, 'onset', 'entra StickerAudio en cierre minimalista', 0.6);
   addSfx(SPARKLE, CT.headline + 0.12, -10, 0, 'onset', 'revela Stickers con Sonido. Reimaginados.');
   addSfx(POP, CT.buttons + 0.08, -8, -0.2, 'onset', 'aparecen botones CTA');
-  addSfx(DISCORD, CT.discordPing, -3.5, 0.28, 'onset', 'notificacion Discord: discord.gg/nexoauth2', 0.45);
-  addSfx(CLICK, CT.clickPrimary, -5, -0.18, 'onset', 'clic final en Mrtyking / StickerAudio');
+  addSfx(DISCORD, CT.discordPing, -3.5, 0.0, 'onset', 'notificacion Discord: discord.gg/nexoauth2', 0.45);
+  addSfx(CLICK, CT.clickPrimary, -5, 0.0, 'onset', 'clic final en discord.gg/nexoauth2');
 
   // =========================================================================
   // 3. MASTERING: SMOOTH SIDECHAIN DUCKING + 35Hz HIGH-PASS + LOOKAHEAD LIMITER
