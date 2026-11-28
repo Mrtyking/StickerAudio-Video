@@ -331,7 +331,6 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   });
   addSfx(MSG_POP, CV.videoArrive + 0.05, -7, 0.22, 'onset', 'miembro envia video con audio al grupo');
   addSfx(POP, CV.reactWait + 0.03, -8, 0.3, 'onset', 'bot reacciona al instante con reloj');
-  addSfx(DATA_LOAD, CV.xrayIn[0] + 0.08, -13, 0.25, 'onset', 'codificacion paralela WebP 512x512 + Opus 48kHz');
   addSfx(MSG_POP, CV.stickerLand + 0.04, -5.5, 0.2, 'onset', 'bot responde citando el video con el Sticker con Sonido');
   addSfx(pitchShift(TICK, 9), CV.reactDone, -8, 0.28, 'onset', 'reaccion cambia a check verde sin borrar el video');
   addSfx(CLICK, CV.tapClick, -4.5, 0.18, 'onset', 'usuario toca el Sticker con Sonido para reproducirlo', 0.4);
@@ -358,8 +357,9 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     addSfx(pitchShift(TILE_POOL.next(), i * 1.2), SV.bentoSplit + 0.05 + i * 0.04, -13, -0.4 + i * 0.16, 'onset');
   }
   addSfx(WHOOSH_POOL, SV.panelSwitch + 0.08, -6.5, 0, 'peak', 'escena Favoritos de WhatsApp');
-  addSfx(CLICK, 37.90, -5, 0.12, 'onset', 'clic en Añadir a Favoritos en WhatsApp');
-  addSfx(SUCCESS, 37.94, -6, 0.12, 'onset', 'Sticker con Sonido guardado en Favoritos', 0.35);
+  addSfx(CLICK, 37.62, -5, -0.12, 'onset', 'clic en Añadir a Favoritos en WhatsApp');
+  addSfx(POP, 37.68, -7, 0.20, 'onset', 'entra Sticker con Sonido en bandeja Favoritos');
+  addSfx(SUCCESS, 37.74, -6, 0.12, 'onset', 'Sticker con Sonido guardado en Favoritos', 0.35);
 
   // ACT 9: Rising Aurora Bars + 3 Giant Apple Spec Slams
   const SP = TL.specs;

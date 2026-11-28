@@ -567,15 +567,47 @@ export const LIFT_QR_DEF = {
     txt(ctx, 'WhatsApp 4K QR Code', 38, 46, 20, '#FFFFFF', 800, 'left', 'SORA');
     txt(ctx, 'High-definition 3840×3840 resolution', 38, 72, 13.5, '#A1A1AA', 600, 'left', 'JBM');
 
-    drawCrispQR(ctx, 65, 96, 310);
+    const qx = 65, qy = 96, qs = 310, qr = qs * 0.06;
+    drawCrispQR(ctx, qx, qy, qs);
 
-    const scanY = 108 + ((Math.sin(t * 3.4) * 0.5 + 0.5) * 286);
-    const lg = ctx.createLinearGradient(65, scanY - 18, 65, scanY + 18);
-    lg.addColorStop(0, 'rgba(17,17,19,0)');
-    lg.addColorStop(0.5, 'rgba(17,17,19,0.25)');
-    lg.addColorStop(1, 'rgba(17,17,19,0)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(68, scanY - 16, 304, 32);
+    // 1) Silky Diagonal Specular Light Shimmer across the QR modules (makes dark QR squares gleam silver/white!)
+    ctx.save();
+    rr(ctx, qx, qy, qs, qs, qr);
+    ctx.clip();
+    const sweepU = ((Math.max(0, t - 12.60) * 0.55) % 1.50) - 0.25;
+    const cx = qx + sweepU * (qs + 120) - 60;
+    const cy = qy + sweepU * (qs + 120) - 60;
+    const sg = ctx.createLinearGradient(cx - 58, cy - 58, cx + 58, cy + 58);
+    sg.addColorStop(0.00, 'rgba(255, 255, 255, 0)');
+    sg.addColorStop(0.36, 'rgba(255, 255, 255, 0.22)');
+    sg.addColorStop(0.48, 'rgba(255, 255, 255, 0.78)');
+    sg.addColorStop(0.50, 'rgba(255, 255, 255, 0.96)');
+    sg.addColorStop(0.52, 'rgba(255, 255, 255, 0.78)');
+    sg.addColorStop(0.64, 'rgba(255, 255, 255, 0.22)');
+    sg.addColorStop(1.00, 'rgba(255, 255, 255, 0)');
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = sg;
+    ctx.fillRect(qx - 20, qy - 20, qs + 40, qs + 40);
+    ctx.restore();
+
+    // 2) Luminous Fiber-Optic Filament gliding smoothly around the QR perimeter!
+    ctx.save();
+    rr(ctx, qx - 1.5, qy - 1.5, qs + 3, qs + 3, qr + 1.5);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([165, 1060]);
+    ctx.lineDashOffset = -(t * 240);
+    rr(ctx, qx - 1.5, qy - 1.5, qs + 3, qs + 3, qr + 1.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
 
     rr(ctx, 38, 426, 62, 22, 6);
     ctx.fillStyle = '#27272A';

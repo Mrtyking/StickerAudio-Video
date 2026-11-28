@@ -4,7 +4,7 @@ import { TL, ROULETTE_STEPS, WHEEL_ITEMS, darkAt } from './timeline.js';
 import {
   E, clamp, lerp, prog, rr, mixHex, mixRGBA,
   sora, mono, txt, fitTxt, spaced, typed,
-  ICON, drawMinimalBadge, drawShhhFrame, drawWhatsAppStickerReply, drawWordmark, drawCursor,
+  ICON, drawMinimalBadge, drawShhhFrame, drawStickerAudioBadge, drawWhatsAppStickerReply, drawStickerTrayWaveBadge, drawWordmark, drawCursor,
 } from './lib.js';
 
 let ASSETS = { nexoLogo: null, shhhSheet: null };
@@ -159,24 +159,6 @@ function drawAct1Hook(ctx, t) {
         timeLabel: '9:41 p. m.',
       });
 
-      // Clean status pill below the sticker showing state change: SIN SONIDO → SONIDO DEL STICKER ACTIVO
-      const pillY = sy + sh + 42;
-      rr(ctx, 960 - 156, pillY - 22, 312, 44, 22);
-      ctx.fillStyle = audioOn ? '#111113' : '#E4E4E7';
-      ctx.fill();
-      ICON(ctx, audioOn ? 'volume' : 'speakerSlash', 960 - 130, pillY - 10, 20, audioOn ? '#FFFFFF' : '#71717A', 2.2);
-      txt(
-        ctx,
-        audioOn ? 'SONIDO DEL STICKER ACTIVO' : 'STICKER SIN SONIDO',
-        960 + 12,
-        pillY,
-        12.5,
-        audioOn ? '#FFFFFF' : '#52525B',
-        800,
-        'center',
-        'JBM'
-      );
-
       // Sleek Apple Pro pointer gliding in and clicking the sticker's top-left sound icon (`🔇` → `🔊`)!
       if (t >= 1.08 && t <= 2.75) {
         const enterA = clamp((t - 1.08) / 0.18) * (1 - prog(t, 2.45, 2.75));
@@ -196,7 +178,7 @@ function drawAct1Hook(ctx, t) {
     ctx.restore();
   }
 
-  // Phase B (3.18 – 4.60s): Pure Apple Typographic Reveal (no fake logo, no circle lines!)
+  // Phase B (3.18 – 4.60s): Pure Apple Typographic Reveal (no fake logo, no circle lines, no eyebrow pills!)
   if (t >= H.bam - 0.04) {
     const out = E.inOut(prog(t, 4.35, 4.66));
     ctx.save();
@@ -212,38 +194,21 @@ function drawAct1Hook(ctx, t) {
       ctx.fillRect(0, 0, 1920, 1080);
     }
 
-    // Minimalist pill tag above monumental typography
-    const pillP = E.outBack(prog(t, H.bam + 0.06, H.bam + 0.48), 1.4);
-    if (pillP > 0) {
-      ctx.save();
-      ctx.translate(960, 412 - out * 25);
-      ctx.scale(pillP, pillP);
-      rr(ctx, -150, -22, 300, 44, 22);
-      ctx.fillStyle = '#18181C';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ICON(ctx, 'volume', -122, -11, 22, '#F5F5F7', 2.2);
-      txt(ctx, 'SOUND STICKERS BOT', 16, 0, 13.5, '#E4E4E7', 800, 'center', 'JBM');
-      ctx.restore();
-    }
-
     if (t >= H.meetText) {
       const mp = E.outExpo(prog(t, H.meetText, H.meetText + 0.48));
       ctx.save();
       ctx.translate(0, (1 - mp) * 28 - out * 25);
       ctx.globalAlpha *= mp;
-      sora(ctx, 108, 800);
+      sora(ctx, 112, 800);
       const wMeet = ctx.measureText('Conoce ').width;
       const wBrand = ctx.measureText('StickerAudio.').width;
       const x0 = 960 - (wMeet + wBrand) / 2;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#8E8E93';
-      ctx.fillText('Conoce ', x0, 535);
+      ctx.fillText('Conoce ', x0, 508);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText('StickerAudio.', x0 + wMeet, 535);
+      ctx.fillText('StickerAudio.', x0 + wMeet, 508);
       ctx.restore();
     }
 
@@ -251,7 +216,7 @@ function drawAct1Hook(ctx, t) {
       const sp = E.outQuint(prog(t, H.subText, H.subText + 0.45));
       ctx.save();
       ctx.globalAlpha *= sp;
-      txt(ctx, 'Envía cualquier video en WhatsApp  •  Toma los primeros 10 segundos con audio', 960, 636 + (1 - sp) * 16, 25, '#A1A1AA', 600, 'center', 'MAN');
+      txt(ctx, 'Envía cualquier video en WhatsApp  •  Toma los primeros 10 segundos con audio', 960, 608 + (1 - sp) * 16, 25, '#A1A1AA', 600, 'center', 'MAN');
       ctx.restore();
     }
 
@@ -278,23 +243,7 @@ function drawAct2OrbitOverlay(ctx, t) {
   ctx.globalAlpha = al;
   ctx.translate(0, -out * 30);
 
-  const bp = E.outBack(prog(t, 4.68, 5.10), 1.4);
-  if (bp > 0) {
-    ctx.save();
-    ctx.translate(960, 86);
-    ctx.scale(bp, bp);
-    rr(ctx, -195, -20, 390, 40, 20);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-    ctx.fill();
-    rr(ctx, -195, -20, 390, 40, 20);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    txt(ctx, 'PRIMEROS 10 SEGUNDOS + AUDIO', 0, 0, 13.5, '#52525B', 800, 'center', 'JBM');
-    ctx.restore();
-  }
-
-  maskedHeadline(ctx, 'Tus videos. Ahora suenan.', 960, 174, 78, 4.74, t, { dark: 0, mutedWords: [0, 1], weight: 800 });
+  maskedHeadline(ctx, 'Tus videos. Ahora suenan.', 960, 152, 80, 4.70, t, { dark: 0, mutedWords: [0, 1], weight: 800 });
   ctx.restore();
 }
 
@@ -669,44 +618,7 @@ function drawAct5Convert(ctx, t) {
     ctx.restore();
   }
 
-  // 2. FFmpeg 10-Second Auto-Trim Telemetry Card (`22.45 – 24.45s`, top-right inside chat)
-  if (t >= CV.xrayIn[0] && t <= CV.xrayIn[1] + 0.25) {
-    const xp = E.outBack(prog(t, CV.xrayIn[0], CV.xrayIn[0] + 0.35), 1.3) * (1 - E.in(prog(t, CV.xrayIn[1] - 0.22, CV.xrayIn[1] + 0.15)));
-    const fillP = E.inOut(prog(t, CV.xrayIn[0] + 0.10, CV.xrayIn[1] - 0.25));
-    if (xp > 0.01) {
-      const px = CX + 382, py = CY + 108, pw = 518, ph = 206;
-      ctx.save();
-      ctx.globalAlpha *= clamp(xp * 1.3);
-      ctx.translate(0, (1 - xp) * 20);
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.55)';
-      ctx.shadowBlur = 36;
-      rr(ctx, px, py, pw, ph, 22);
-      ctx.fillStyle = '#141418';
-      ctx.fill();
-      ctx.restore();
-      rr(ctx, px, py, pw, ph, 22);
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ICON(ctx, 'cpu', px + 22, py + 20, 23, '#FFFFFF', 2.2);
-      txt(ctx, 'Recorte Automático: Primeros 10s', px + 54, py + 31, 17, '#FFFFFF', 800, 'left', 'SORA');
-      txt(ctx, `${Math.round(fillP * 100)}%`, px + pw - 22, py + 31, 15.5, '#FFFFFF', 800, 'right', 'JBM');
-
-      txt(ctx, 'Entrada 0:28  →  0:00 a 0:10 (Video 512×512 + Audio Opus)', px + 24, py + 72, 13.5, '#D4D4D8', 600, 'left', 'JBM');
-      rr(ctx, px + 24, py + 94, pw - 48, 14, 7);
-      ctx.fillStyle = '#27272A'; ctx.fill();
-      rr(ctx, px + 24, py + 94, Math.max(14, (pw - 48) * fillP), 14, 7);
-      ctx.fillStyle = '#F5F5F7'; ctx.fill();
-
-      txt(ctx, 'Sincronización PTS=0  •  Video original intacto en el chat', px + 24, py + 142, 13, '#A1A1AA', 500, 'left', 'MAN');
-      txt(ctx, 'Peso final: 590 KB < 1 MB', px + 24, py + 174, 12.5, '#8E8E93', 700, 'left', 'JBM');
-      ctx.restore();
-    }
-  }
-
-  // 3. Bot Quoted Sound-Sticker Reply on Bottom-Right (`24.25 – 28.00s`)!
+  // 2. Bot Quoted Sound-Sticker Reply on Bottom-Right (`24.25 – 28.00s`)!
   //    Starts with `🔇` muted badge; at `tapClick = 25.35s` cursor clicks the `🔇` badge -> turns `🔊` and plays real audio!
   if (t >= CV.stickerLand) {
     const sp = E.outBack(prog(t, CV.stickerLand, CV.stickerLand + 0.42), 1.32);
@@ -729,22 +641,6 @@ function drawAct5Convert(ctx, t) {
       audioActive,
       timeLabel: '9:42 p. m.',
     });
-
-    // Clean dark obsidian callout pill to the left of the sticker when audio is activated (no white circle!)
-    if (audioActive) {
-      const cp = E.outBack(prog(t, CV.soundBurst[0], CV.soundBurst[0] + 0.35), 1.4);
-      ctx.save();
-      ctx.globalAlpha *= clamp(cp);
-      rr(ctx, sx - 256, sy + 188, 210, 46, 23);
-      ctx.fillStyle = '#18181C';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ICON(ctx, 'volume', sx - 234, sy + 200, 21, '#FFFFFF');
-      txt(ctx, '10s CON SONIDO', sx - 134, sy + 211, 12.5, '#FFFFFF', 800, 'center', 'JBM');
-      ctx.restore();
-    }
 
     // Cursor moving straight onto the sticker's top-left `🔇` button and clicking it!
     if (t >= 24.85 && t <= 26.35) {
@@ -884,7 +780,7 @@ function drawAct6DayNight(ctx, t) {
   ctx.fillStyle = scrG;
   ctx.fillRect(mx, my, mw, mh);
 
-  const cy = my + mh / 2 - 12;
+  const cy = my + mh / 2 - 14;
   if (night < 0.98) {
     ctx.save();
     ctx.globalAlpha *= (1 - night);
@@ -895,7 +791,7 @@ function drawAct6DayNight(ctx, t) {
     ctx.textBaseline = 'middle';
     ctx.fillText('Todo el Día', 930, cy);
     ICON(ctx, 'sun', 1138, cy - 30, 54, '#52525B', 2.4);
-    txt(ctx, 'Sesión permanente 24/7  •  Cero desconexiones', 960, cy + 68, 18, '#6E6E73', 600, 'center', 'MAN');
+    txt(ctx, 'Sesión activa las 24 horas  •  Cero desconexiones', 960, cy + 68, 18.5, '#6E6E73', 600, 'center', 'MAN');
     ctx.restore();
   }
   if (night > 0.02) {
@@ -908,16 +804,9 @@ function drawAct6DayNight(ctx, t) {
     ctx.textBaseline = 'middle';
     ctx.fillText('Toda la Noche', 928, cy);
     ICON(ctx, 'moon', 1166, cy - 28, 50, '#D4D4D8', 2.4);
-    txt(ctx, 'Desplegado en Veltramon  •  Auto-reconexión inteligente', 960, cy + 68, 18, '#A1A1AA', 600, 'center', 'MAN');
+    txt(ctx, 'Siempre listo en tus grupos  •  Stickers al instante', 960, cy + 68, 18.5, '#A1A1AA', 600, 'center', 'MAN');
     ctx.restore();
   }
-
-  rr(ctx, 960 - 156, my + mh - 66, 312, 34, 17);
-  ctx.fillStyle = night > 0.5 ? '#222227' : '#EFEFF2';
-  ctx.fill();
-  ctx.beginPath(); ctx.arc(960 - 128, my + mh - 49, 5, 0, Math.PI * 2);
-  ctx.fillStyle = night > 0.5 ? '#FFFFFF' : '#111113'; ctx.fill();
-  txt(ctx, 'UPTIME 99.98%  •  ONLINE', 960 + 12, my + mh - 49, 13, night > 0.5 ? '#F4F4F5' : '#111113', 800, 'center', 'JBM');
 
   ctx.restore();
   ctx.restore();
@@ -1072,7 +961,7 @@ function drawAct8Bento(ctx, t) {
 }
 
 // ============================================================================
-// ACT 8B (36.75s – 39.40s): USER SHOWCASE — SAVE TO WHATSAPP FAVORITES & USE ANYWHERE!
+// ACT 8B (36.75s – 39.40s): REAL iOS WHATSAPP FAVORITES SHEET + TRAY (`|||||` SOUND STICKERS)
 // ============================================================================
 function drawAct8Favorites(ctx, t) {
   const S = TL.servers;
@@ -1082,7 +971,7 @@ function drawAct8Favorites(ctx, t) {
   const al = clamp(inn) * (1 - out);
   if (al <= 0.01) return;
 
-  const clickT = 37.90;
+  const clickT = 37.62;
   const favDone = t >= clickT;
   const prs = t >= clickT - 0.04 && t < clickT + 0.24
     ? Math.sin(prog(t, clickT - 0.04, clickT + 0.24) * Math.PI)
@@ -1093,120 +982,240 @@ function drawAct8Favorites(ctx, t) {
   ctx.translate(0, (1 - inn) * 28 - out * 24);
 
   // Top Apple Headline
-  maskedHeadline(ctx, 'Guárdalos en Favoritos. Úsalos siempre.', 960, 148, 56, S.panelSwitch + 0.06, t, {
+  maskedHeadline(ctx, 'Añádelo a Favoritos. Envíalo donde quieras.', 960, 134, 54, S.panelSwitch + 0.05, t, {
     dark: 1,
     mutedWords: [0, 1, 2],
     weight: 800,
   });
-  txt(ctx, 'Un toque en WhatsApp y el Sticker con Sonido queda listo para cualquier chat o grupo.', 960, 198, 22, '#98989F', 500, 'center', 'MAN');
+  txt(ctx, 'Toca cualquier sticker del bot, guárdalo en Favoritos y úsalo con sonido en todos tus chats.', 960, 182, 21, '#98989F', 500, 'center', 'MAN');
 
-  // Left Card: Live Sound Sticker Preview (`StickerAudio` pack)
-  const lx = 476, ly = 268, lw = 372, lh = 492;
+  // ---------------------------------------------------------------------------
+  // LEFT PANEL: Authentic iOS WhatsApp Sticker Tap Bottom Sheet (matches screenshot #1!)
+  //   - Top-right `✕` circle, centered sticker + `🔇`/`🔊` icon, `StickerAudio • Mrtyking`,
+  //   - 2-row rounded card: `☆ Añadir a Favoritos` / `🗒️ Crea el tuyo`
+  // ---------------------------------------------------------------------------
+  const lx = 396, ly = 232, lw = 516, lh = 668;
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.52)';
-  ctx.shadowBlur = 44;
-  ctx.shadowOffsetY = 18;
-  rr(ctx, lx, ly, lw, lh, 28);
-  ctx.fillStyle = '#18181D';
-  ctx.fill();
-  ctx.restore();
-
-  rr(ctx, lx + 0.75, ly + 0.75, lw - 1.5, lh - 1.5, 27.2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  drawWhatsAppStickerReply(ctx, lx + 28, ly + 26, lw - 56, 386, ASSETS.shhhSheet, {
-    sender: 'Demon',
-    clipTime: (t - S.panelSwitch) * 1.15 + 1.2,
-    audioActive: true,
-    timeLabel: '9:42 p. m.',
-  });
-
-  txt(ctx, 'Pack: StickerAudio', lx + lw / 2, ly + 440, 16, '#FFFFFF', 700, 'center', 'SORA');
-  txt(ctx, '10s HD  •  Sonido integrado', lx + lw / 2, ly + 465, 13, '#8E8E93', 600, 'center', 'JBM');
-
-  // Right Card: Authentic iOS WhatsApp Context Menu Sheet
-  const mx = 892, my = 326, mw = 548, mh = 368;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowColor = 'rgba(0,0,0,0.58)';
   ctx.shadowBlur = 48;
   ctx.shadowOffsetY = 20;
-  rr(ctx, mx, my, mw, mh, 26);
-  ctx.fillStyle = '#1F1F25';
+  rr(ctx, lx, ly, lw, lh, 34);
+  ctx.fillStyle = '#121215';
   ctx.fill();
   ctx.restore();
 
-  rr(ctx, mx + 0.75, my + 0.75, mw - 1.5, mh - 1.5, 25.2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1.5;
+  rr(ctx, lx + 0.75, ly + 0.75, lw - 1.5, lh - 1.5, 33.2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  const menuRows = [
-    { icon: 'volume',   label: 'Reproducir sonido del sticker', sub: 'Audio Opus sincronizado', highlight: false },
-    { icon: 'sparkles', label: 'Añadir a Favoritos',            sub: 'Guárdalo en tu colección personal', highlight: true },
-    { icon: 'forward',  label: 'Enviar a cualquier chat',       sub: 'Comparte en grupos y mensajes directos', highlight: false },
-  ];
+  // Top-right circular Close `✕` button
+  ctx.beginPath();
+  ctx.arc(lx + lw - 46, ly + 46, 23, 0, Math.PI * 2);
+  ctx.fillStyle = '#343439';
+  ctx.fill();
+  ICON(ctx, 'close', lx + lw - 57, ly + 35, 22, '#E5E5EA', 2.5);
 
-  menuRows.forEach((r, idx) => {
-    const ry = my + 24 + idx * 108;
-    const isFav = r.highlight;
-    if (isFav) {
-      ctx.save();
-      ctx.translate(mx + mw / 2, ry + 48);
-      ctx.scale(1 - 0.025 * prs, 1 - 0.025 * prs);
-      ctx.translate(-(mx + mw / 2), -(ry + 48));
-      rr(ctx, mx + 16, ry, mw - 32, 96, 18);
-      ctx.fillStyle = favDone ? '#2C2C35' : '#26262E';
-      ctx.fill();
-      ctx.strokeStyle = favDone ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.10)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-    } else if (idx > 0) {
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.fillRect(mx + 28, ry - 6, mw - 56, 1);
-    }
+  // Centered live Sound Sticker inside the sheet
+  const stW = 216, stH = 278;
+  const stX = lx + (lw - stW) / 2, stY = ly + 56;
+  const { dx: sdx, dy: sdy } = drawShhhFrame(ctx, ASSETS.shhhSheet, (t - S.panelSwitch) * 1.15 + 1.4, stX, stY, stW, stH, { radius: 6, fit: 'contain' });
+  drawStickerAudioBadge(ctx, sdx - 10, sdy + 22, 18, favDone, t);
 
-    drawMinimalBadge(ctx, mx + 60, ry + 48, 52, r.icon, true);
-    txt(ctx, r.label, mx + 104, ry + 36, 19, '#FFFFFF', 700, 'left', 'SORA');
-    txt(ctx, r.sub, mx + 104, ry + 64, 14, '#98989F', 500, 'left', 'MAN');
+  // Exact pack & author subtitle below sticker: `StickerAudio • Mrtyking`
+  txt(ctx, 'StickerAudio  •  Mrtyking', lx + lw / 2, ly + 372, 16.5, '#8E8E93', 600, 'center', 'MAN');
 
-    if (isFav && favDone) {
-      const bp = E.outBack(prog(t, clickT, clickT + 0.32), 1.4);
-      ctx.save();
-      ctx.translate(mx + mw - 86, ry + 48);
-      ctx.scale(bp, bp);
-      rr(ctx, -60, -16, 120, 32, 16);
-      ctx.fillStyle = '#E4E4EA';
-      ctx.fill();
-      txt(ctx, '✓ GUARDADO', 0, 0, 11.5, '#09090B', 800, 'center', 'JBM');
-      ctx.restore();
-    }
-  });
+  // Authentic 2-row rounded iOS action card (`Añadir a Favoritos` / `Crea el tuyo`)
+  const ax = lx + 26, ay = ly + 412, aw = lw - 52, ah = 216;
+  rr(ctx, ax, ay, aw, ah, 22);
+  ctx.fillStyle = '#1E1E22';
+  ctx.fill();
 
-  // Bottom Confirmation Toast after clicking "Añadir a Favoritos"
-  if (favDone) {
-    const tp = E.outBack(prog(t, clickT + 0.05, clickT + 0.40), 1.35);
+  // Row 1: `☆ / ★ Añadir a Favoritos` (interactive click highlight!)
+  ctx.save();
+  if (prs > 0.01 || favDone) {
     ctx.save();
-    ctx.globalAlpha *= clamp(tp);
-    ctx.translate(960, 842 + (1 - tp) * 18);
-    rr(ctx, -268, -25, 536, 50, 25);
-    ctx.fillStyle = '#141418';
+    rr(ctx, ax, ay, aw, ah / 2, 22);
+    ctx.clip();
+    ctx.fillStyle = favDone ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.10)';
+    ctx.fillRect(ax, ay, aw, ah / 2);
+    ctx.restore();
+  }
+  const starScale = 1 + 0.22 * prs;
+  ctx.save();
+  ctx.translate(ax + 44, ay + 54);
+  ctx.scale(starScale, starScale);
+  ICON(ctx, favDone ? 'starFill' : 'star', -14, -14, 28, '#FFFFFF', 2.1);
+  ctx.restore();
+  txt(ctx, 'Añadir a Favoritos', ax + 88, ay + 54, 19.5, '#FFFFFF', 600, 'left', 'MAN');
+  if (favDone) {
+    const cp = E.outBack(prog(t, clickT, clickT + 0.30), 1.4);
+    ctx.save();
+    ctx.translate(ax + aw - 72, ay + 54);
+    ctx.scale(cp, cp);
+    rr(ctx, -48, -14, 96, 28, 14);
+    ctx.fillStyle = '#E4E4EA';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-    ICON(ctx, 'check', -240, -10, 20, '#FFFFFF', 2.8);
-    txt(ctx, 'Sticker con Sonido guardado en tus Favoritos de WhatsApp', 14, 0, 15, '#F4F4F5', 600, 'center', 'MAN');
+    txt(ctx, '✓ LISTO', 0, 0, 11.5, '#09090B', 800, 'center', 'JBM');
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Divider line
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(ax + 24, ay + ah / 2, aw - 48, 1);
+
+  // Row 2: `🗒️ Crea el tuyo`
+  ICON(ctx, 'sticker', ax + 30, ay + ah / 2 + 40, 27, '#FFFFFF', 2.0);
+  txt(ctx, 'Crea el tuyo', ax + 88, ay + ah / 2 + 54, 19.5, '#FFFFFF', 600, 'left', 'MAN');
+
+  // ---------------------------------------------------------------------------
+  // RIGHT PANEL: Authentic iOS WhatsApp `Favoritos` Sticker Tray (matches screenshot #2!)
+  //   - Top `[ GIF | ✦ | 🗒️ ]` pill + `🔍` + `Administrar`
+  //   - `Favoritos` grid where every Sound Sticker carries the `|||||` waveform circle badge!
+  //   - Bottom bar with `🕒` and active rounded-square `★` Favorites tab!
+  // ---------------------------------------------------------------------------
+  const rx = 956, ry = 232, rw = 568, rh = 668;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.58)';
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 20;
+  rr(ctx, rx, ry, rw, rh, 34);
+  ctx.fillStyle = '#121215';
+  ctx.fill();
+  ctx.restore();
+
+  rr(ctx, rx + 0.75, ry + 0.75, rw - 1.5, rh - 1.5, 33.2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Top sheet grabber bar
+  rr(ctx, rx + rw / 2 - 22, ry + 14, 44, 5, 2.5);
+  ctx.fillStyle = '#48484E';
+  ctx.fill();
+
+  // Search icon + `[ GIF | ✦ | 🗒️ ]` segmented bar + `Administrar`
+  const ty = ry + 56;
+  ICON(ctx, 'search', rx + 30, ty - 11, 23, '#98989F', 2.2);
+
+  const segW = 236, segH = 44, segX = rx + (rw - segW) / 2 - 18, segY = ty - segH / 2;
+  rr(ctx, segX, segY, segW, segH, 22);
+  ctx.fillStyle = '#202025';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.stroke();
+  // Active right segment (`🗒️` Sticker tab)
+  rr(ctx, segX + segW - 82, segY + 4, 78, segH - 8, 18);
+  ctx.fillStyle = '#38383F';
+  ctx.fill();
+  // GIF box on left
+  rr(ctx, segX + 24, segY + 13, 32, 18, 4);
+  ctx.strokeStyle = '#98989F';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  txt(ctx, 'GIF', segX + 40, segY + 22, 9.5, '#98989F', 800, 'center', 'JBM');
+  // Center wand/sparkles icon
+  ICON(ctx, 'wand', segX + segW / 2 - 10, segY + 12, 20, '#98989F', 2.0);
+  // Active sticker icon
+  ICON(ctx, 'sticker', segX + segW - 53, segY + 11, 21, '#FFFFFF', 2.1);
+
+  txt(ctx, 'Administrar', rx + rw - 30, ty, 16, '#98989F', 600, 'right', 'MAN');
+
+  // `Favoritos` section header
+  txt(ctx, 'Favoritos', rx + 30, ry + 112, 16.5, '#98989F', 700, 'left', 'MAN');
+
+  // 4×2 Grid of Sound Stickers (clean anonymized slots + live `shhh` sticker popping into Slot #0!)
+  const cols = 4, cellW = 114, cellH = 148, gapX = 18, gapY = 20;
+  const gx0 = rx + (rw - (cols * cellW + (cols - 1) * gapX)) / 2;
+  const gy0 = ry + 138;
+
+  const trayFrames = [1.8, 0.15, 3.6, 5.4, 7.1, 8.6, 2.5, 6.3];
+  const trayIcons  = [null, 'music', null, 'zap', 'volume', null, 'sparkles', 'video'];
+
+  for (let i = 0; i < 8; i++) {
+    const col = i % cols, row = Math.floor(i / cols);
+    const cx = gx0 + col * (cellW + gapX);
+    const cy = gy0 + row * (cellH + gapY);
+
+    // Slot 0 pops in dynamically right when "Añadir a Favoritos" is clicked!
+    let slotScale = 1, slotAlpha = 1;
+    if (i === 0) {
+      const popP = E.outBack(prog(t, clickT + 0.04, clickT + 0.42), 1.45);
+      slotScale = 0.55 + 0.45 * popP;
+      slotAlpha = clamp(popP * 1.6);
+    }
+    if (slotAlpha <= 0.02) continue;
+
+    ctx.save();
+    ctx.globalAlpha *= slotAlpha;
+    ctx.translate(cx + cellW / 2, cy + cellH / 2);
+    ctx.scale(slotScale, slotScale);
+    ctx.translate(-(cx + cellW / 2), -(cy + cellH / 2));
+
+    if (trayIcons[i]) {
+      // Sleek monochrome editorial Sound-Sticker tile (privacy-safe, zero personal faces!)
+      rr(ctx, cx + 6, cy + 4, cellW - 12, cellH - 8, 12);
+      ctx.fillStyle = i % 2 === 1 ? '#1E1E24' : '#26262E';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ICON(ctx, trayIcons[i], cx + cellW / 2 - 18, cy + cellH / 2 - 18, 36, '#E4E4E7', 2.1);
+    } else {
+      // Sample clean frames from `shhh_sheet.jpg`
+      const ft = i === 0 ? ((t - S.panelSwitch) * 1.15 + 1.4) : trayFrames[i];
+      drawShhhFrame(ctx, ASSETS.shhhSheet, ft, cx + 6, cy + 4, cellW - 12, cellH - 8, { radius: 8, fit: 'cover' });
+    }
+
+    // Highlight ring on Slot #0 when newly added to Favorites!
+    if (i === 0 && favDone) {
+      rr(ctx, cx + 4, cy + 2, cellW - 8, cellH - 4, 10);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Top-left WhatsApp `|||||` Waveform Circle Badge on EVERY Sound Sticker in Favoritos!
+    drawStickerTrayWaveBadge(ctx, cx + 22, cy + 20, 15.5);
     ctx.restore();
   }
 
-  // Sleek Apple Pro cursor clicking "Añadir a Favoritos"
-  if (t >= 37.25 && t <= 38.85) {
-    const mv = E.inOut(prog(t, 37.28, clickT - 0.03));
-    const curX = lerp(mx + mw - 40, mx + mw * 0.56, mv);
-    const curY = lerp(my + mh + 40, my + 24 + 108 + 56, mv);
+  // Bottom Sticker Tray Tab Bar (`🕒` | `[ ★ ]` active Favorites | pack icons | `+`)
+  const barY = ry + rh - 72;
+  ctx.fillStyle = '#17171B';
+  ctx.save();
+  rr(ctx, rx, ry, rw, rh, 34);
+  ctx.clip();
+  ctx.fillRect(rx, barY, rw, 72);
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
+  ctx.fillRect(rx, barY, rw, 1);
+
+  ICON(ctx, 'clock', rx + 38, barY + 24, 24, '#8E8E93', 2.1);
+
+  // Active rounded-square `★` Favorites tab!
+  rr(ctx, rx + 96, barY + 13, 46, 46, 13);
+  ctx.fillStyle = '#34343B';
+  ctx.fill();
+  ICON(ctx, 'starFill', rx + 106, barY + 23, 26, '#FFFFFF');
+
+  // Monochrome pack placeholders + right `+` button
+  ['volume', 'music', 'zap', 'sparkles'].forEach((ic, idx) => {
+    const px = rx + 178 + idx * 68;
+    rr(ctx, px, barY + 17, 38, 38, 10);
+    ctx.fillStyle = '#222228';
+    ctx.fill();
+    ICON(ctx, ic, px + 9, barY + 26, 20, '#98989F', 2.0);
+  });
+  ICON(ctx, 'plus', rx + rw - 54, barY + 24, 24, '#98989F', 2.2);
+  ctx.restore();
+
+  // Sleek Apple Pro cursor clicking `☆ Añadir a Favoritos` on the left sheet!
+  if (t >= 37.05 && t <= 38.75) {
+    const mv = E.inOut(prog(t, 37.08, clickT - 0.03));
+    const drift = E.outQuint(prog(t, clickT + 0.25, 38.65));
+    const curX = lerp(ax + aw - 40, ax + 210, mv) + drift * 340;
+    const curY = lerp(ay + ah + 20, ay + 58, mv) - drift * 120;
     drawCursor(ctx, curX, curY, prs, 1.2);
   }
 

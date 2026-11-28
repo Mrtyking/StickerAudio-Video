@@ -138,6 +138,10 @@ const STROKE_ICONS = {
   video:    ['m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5', rectP(2, 6, 14, 12, 2)],
   hash:     ['M4 9h16', 'M4 15h16', 'M10 3 8 21', 'M16 3l-2 18'],
   sparkles: ['M9.9 15.5A2 2 0 0 0 8.5 14l-6.1-1.6a.5.5 0 0 1 0-1L8.5 9.9A2 2 0 0 0 9.9 8.5l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.5l-1.6 6.1a.5.5 0 0 1-1 0z'],
+  star:     ['M12 2.6l2.9 5.88 6.5.95-4.7 4.58 1.1 6.47L12 17.42l-5.8 3.06 1.1-6.47-4.7-4.58 6.5-.95L12 2.6z'],
+  search:   [circ(11, 11, 7), 'm20 20-3.8-3.8'],
+  close:    ['M18 6 6 18', 'm6 6 12 12'],
+  wand:     ['m15 4-1 1', 'm19 8 1-1', 'm14 9-9.5 9.5a1.5 1.5 0 0 0 2.1 2.1L16.1 11.1a1.5 1.5 0 0 0-2.1-2.1Z', 'M18 3v2', 'M21 6h-2'],
 };
 
 const ICON_PATHS = {};
@@ -145,6 +149,7 @@ for (const [k, arr] of Object.entries(STROKE_ICONS)) ICON_PATHS[k] = arr.map(d =
 
 const FILLED_ICONS = {
   play: new Path2D('M8 5.2 19.2 12 8 18.8V5.2z'),
+  starFill: new Path2D('M12 2.4l3.02 6.12 6.75.98-4.88 4.76 1.15 6.72L12 17.8l-6.04 3.18 1.15-6.72-4.88-4.76 6.75-.98L12 2.4z'),
   // Apple SF Symbol `video.fill` (rounded camera body + separated lens cone, exact iOS WhatsApp quote icon)
   videoSolid: new Path2D(
     rectP(2.5, 5.5, 12.2, 13, 2.8) +
@@ -427,6 +432,29 @@ export function drawWhatsAppStickerReply(ctx, x, y, w, h, sheet, {
   return { badgeX: bx, badgeY: by, badgeR };
 }
 
+// Authentic WhatsApp Favoritos Tray Sound-Sticker Badge:
+// Dark translucent circle with 5 symmetrical white vertical waveform bars (`|||||`, exact match to WhatsApp sticker tray!)
+export function drawStickerTrayWaveBadge(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(24, 24, 27, 0.80)';
+  ctx.fill();
+
+  const heights = [0.34, 0.68, 1.00, 0.68, 0.34];
+  const barW = Math.max(1.8, r * 0.145);
+  const gap = r * 0.245;
+  const maxH = r * 1.06;
+  ctx.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 5; i++) {
+    const bh = Math.max(barW, maxH * heights[i]);
+    const bx = cx + (i - 2) * gap - barW / 2;
+    rr(ctx, bx, cy - bh / 2, barW, bh, barW / 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Wordmark: "Sticker" + "Audio" (pure typography, NO logo)
 export function drawWordmark(ctx, cx, cy, size, dark = 1, align = 'center') {
   ctx.save();
@@ -502,7 +530,7 @@ export function drawCursor(ctx, x, y, press = 0, scale = 1) {
 export function drawCrispQR(ctx, x, y, size) {
   ctx.save();
   rr(ctx, x, y, size, size, size * 0.06);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#F1F1F5';
   ctx.fill();
   const pad = size * 0.08;
   const N = 25;
