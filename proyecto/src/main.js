@@ -108,7 +108,7 @@ const bgWordDef = {
     for (let i = 0; i < ACTIVE_WORDS.length; i++) if (t >= ACTIVE_WORDS[i][0]) k = i;
     const cur = ACTIVE_WORDS[k], prev = k > 0 ? ACTIVE_WORDS[k - 1] : null;
     const p = E.inOut(prog(t, cur[0], cur[0] + 0.55));
-    const D = darkAt(t);
+    const D = darkAt(t, USER_MODE);
     const paint = (s, a, dy) => {
       if (a <= 0) return;
       ctx.save();
@@ -324,7 +324,7 @@ function setCamera(t) {
 
 // ---------------------------------------------------------------- Per-subframe 3D World Choreography
 function animate(t) {
-  const D = darkAt(t);
+  const D = darkAt(t, USER_MODE);
 
   // Giant word visibility (hidden during full-bleed Day/Night desk so room wall stays clean)
   const hideWord = (t >= 27.9 && t <= 31.45) || t < 3.25 || t >= 42.5;
@@ -359,10 +359,10 @@ function animate(t) {
     bp.group.scale.setScalar((0.65 + 0.35 * bi) * bScale);
   });
 
-  // Act 3 Intro: Macro /setuppanel slash bar
+  // Act 3 Intro: Macro /setuppanel slash bar (hidden in USER_MODE where crisp 2D Apple White Chat Modal is used)
   const cIn = E.outBack(prog(t, 9.24, 9.65), 1.3);
   const cOut = E.inOut(prog(t, 10.22, 10.52));
-  cmdP.opacity = clamp(cIn * 1.4) * (1 - cOut);
+  cmdP.opacity = USER_MODE ? 0 : clamp(cIn * 1.4) * (1 - cOut);
   cmdP.group.position.set(0, 0.25, 1.5 + cOut * 3.2);
   cmdP.group.rotation.set((1 - cIn) * -0.45, (1 - cIn) * -0.18, 0);
   cmdP.group.scale.setScalar(0.88 + 0.12 * cIn);
@@ -370,7 +370,7 @@ function animate(t) {
   // Act 3 & Act 8B: 3D Discord Window
   const d1In = E.outExpo(prog(t, 10.28, 10.92));
   const d1Out = E.inOut(prog(t, 15.55, 16.00));
-  const winAct3 = d1In * (1 - d1Out);
+  const winAct3 = USER_MODE ? 0 : d1In * (1 - d1Out);
   const winVis = winAct3;
 
   discordP.opacity = winVis;
@@ -380,7 +380,10 @@ function animate(t) {
   scene.updateMatrixWorld();
 
   // Act 3: 3D Pop-out 4K QR & Pairing Code containers lifting out of Discord window!
-  {
+  if (USER_MODE) {
+    liftQrP.opacity = 0;
+    liftPairP.opacity = 0;
+  } else {
     const uQr = E.outBack(prog(t, 12.72, 13.22), 1.38) * (1 - E.inOut(prog(t, 15.48, 15.90)));
     if (VERT) {
       liftQrP.group.position.set(-0.08 * uQr, lerp(0.5, 2.65, uQr), lerp(0.2, 4.6, uQr));
@@ -577,7 +580,7 @@ function renderSub(t, jx, jy, seed) {
       p.dmesh.visible = p.opacity > 0.5;
     }
   }
-  const D = darkAt(t);
+  const D = darkAt(t, USER_MODE);
   bgP.u.uDark.value = D;
   renderer.setRenderTarget(rtScene);
   renderer.clear();

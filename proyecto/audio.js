@@ -267,18 +267,14 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   addSfxTo(busFull, WHOOSH_SHORT, D.liftPair[0] + 0.14, -8, 0.28, 'peak');
   addSfxTo(busFull, SUCCESS, D.onlineFlip, -6, 0.2, 'onset', '', 0.40);
 
-  // User mode Act 3 cues: Copy TikTok/IG link -> Send in WhatsApp -> Clean Video pop-out + Sound Sticker pop-out
-  addSfxTo(busUser, WHOOSH_POOL, D.in + 0.05, -7.5, 0, 'peak');
-  addSfxTo(busUser, POP, D.cmdPill + 0.08, -9.5, 0, 'onset');
-  typeTextBus(busUser, 'tiktok.com', D.cmdType[0], D.cmdType[1], -12.5);
-  addSfxTo(busUser, CLICK, D.cmdEnter, -6, 0.18, 'onset');
-  addSfxTo(busUser, WHOOSH_POOL, D.winIn[0] + 0.22, -6.5, 0, 'peak');
-  addSfxTo(busUser, MSG_POP, D.panelLand + 0.05, -7.5, -0.15, 'onset');
-  addSfxTo(busUser, MSG_POP, D.clickQr, -7.0, -0.2, 'onset');
-  addSfxTo(busUser, WHOOSH_SHORT, D.liftQr[0] + 0.14, -8.5, -0.25, 'peak');
-  addSfxTo(busUser, MSG_POP, D.clickPair, -7.0, 0.2, 'onset');
-  addSfxTo(busUser, WHOOSH_SHORT, D.liftPair[0] + 0.14, -8.5, 0.25, 'peak');
-  addSfxTo(busUser, SUCCESS, D.onlineFlip, -6.5, 0.15, 'onset', '', 0.35);
+  // User mode Act 3 cues: Step-by-step Apple White iPhone Chat Modal
+  // (01: send link/video -> 02: bot wait reaction -> 03: sends Sound Sticker + Clean Video -> 04: flips to Check!)
+  addSfxTo(busUser, WHOOSH_SHORT, 9.26, -9.5, 0, 'peak');
+  addSfxTo(busUser, MSG_POP, 9.58, -7.0, 0.22, 'onset');
+  addSfxTo(busUser, POP, 11.05, -7.5, 0.12, 'onset');
+  addSfxTo(busUser, MSG_POP, 12.28, -6.5, -0.18, 'onset');
+  addSfxTo(busUser, MSG_POP, 13.32, -6.5, -0.15, 'onset');
+  addSfxTo(busUser, SUCCESS, 14.35, -6.5, 0.10, 'onset', '', 0.32);
 
   // ACT 4: Full mode (/ready) vs User mode (Solo entra al grupo y envía)
   const R = TL.ready;

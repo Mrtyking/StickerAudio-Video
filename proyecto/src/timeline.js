@@ -176,10 +176,24 @@ export const THEME = [
   [42.55, 1, 0.65],
 ];
 
-export function darkAt(t) {
-  let v = THEME[0][1];
-  for (let i = 1; i < THEME.length; i++) {
-    const [ts, d, dur = 0.6] = THEME[i];
+export const THEME_USER = [
+  [0.00,  0, 0.01],
+  [3.18,  1, 0.06],
+  [4.58,  0, 0.55],
+  // Stays luminous Apple White (#F5F5F7) across Act 2, Act 3 (Apple White Chat Modal), Act 4 & Act 5!
+  [27.95, 0, 0.35],
+  [29.55, 1, 0.70],
+  [31.35, 0, 0.45],
+  [36.70, 1, 0.55],
+  [39.35, 0, 0.40],
+  [42.55, 1, 0.65],
+];
+
+export function darkAt(t, userMode = false) {
+  const th = userMode ? THEME_USER : THEME;
+  let v = th[0][1];
+  for (let i = 1; i < th.length; i++) {
+    const [ts, d, dur = 0.6] = th[i];
     if (t < ts) break;
     const p = Math.min(1, (t - ts) / dur);
     const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;

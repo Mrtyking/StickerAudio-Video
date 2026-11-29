@@ -2860,12 +2860,551 @@ function drawVertAct10CTA(ctx, t, userMode = false) {
   ctx.restore();
 }
 
+// ============================================================================
+// ACT 3 USER MODE (9.20s – 16.00s): STEP-BY-STEP APPLE WHITE iPHONE-MESSAGES MODAL
+//   01 (9.55s)  User sends TikTok/IG link (or video) on right bubble
+//   02 (11.05s) Bot reacts on the message with Wait Hourglass (⏳) + typing dots
+//   03 (12.28s) Bot sends Sound Sticker (12.28s) & Clean Video without watermark (13.32s)
+//   04 (14.35s) Bot flips reaction to Check (✓) — Done!
+// ============================================================================
+const ACT3_MODAL_STEPS = [
+  { t:  9.30, tag: '01', label: 'Envías link o video',     sub: 'Pega un link de TikTok o IG, o manda tu video', badge: 'PASO 1' },
+  { t: 11.00, tag: '02', label: 'Reacciona en espera',     sub: 'El bot marca tu mensaje mientras lo procesa',   badge: 'ESPERA' },
+  { t: 12.25, tag: '03', label: 'Manda sticker y video',   sub: 'Entrega el sticker con sonido y el video limpio', badge: 'ENVÍO' },
+  { t: 14.32, tag: '04', label: 'Listo con un check',      sub: 'Cambia la reacción a check cuando termina',     badge: 'LISTO ✓' },
+];
+
+function drawAppleMessagesModalCard(ctx, t, mx, my, mw, mh, isVert = false) {
+  const sendP   = E.outBack(prog(t, 9.54, 9.96), 1.28);
+  const waitP   = E.outBack(prog(t, 11.02, 11.38), 1.65);
+  const sticP   = E.outBack(prog(t, 12.26, 12.68), 1.28);
+  const vidP    = E.outBack(prog(t, 13.30, 13.72), 1.25);
+  const checkP  = E.outBack(prog(t, 14.34, 14.70), 1.70);
+  const isCheck = t >= 14.34;
+
+  // Outer Apple White Elevated Modal
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+  ctx.shadowBlur = 64;
+  ctx.shadowOffsetY = 26;
+  rr(ctx, mx, my, mw, mh, 44);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  rr(ctx, mx + 0.75, my + 0.75, mw - 1.5, mh - 1.5, 43.2);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.09)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.save();
+  rr(ctx, mx + 1.5, my + 1.5, mw - 3, mh - 3, 42.5);
+  ctx.clip();
+
+  // Pure luminous Apple light canvas
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(mx, my, mw, mh);
+
+  // ---- TOP iPHONE MESSAGES HEADER (`< 18` | Center Avatar + `Vault Clips ›` | `📹`) ----
+  const headH = isVert ? 128 : 114;
+  ctx.fillStyle = '#F8F8FA';
+  ctx.fillRect(mx, my, mw, headH);
+  ctx.fillStyle = '#E5E5EA';
+  ctx.fillRect(mx, my + headH, mw, 1);
+
+  // Left `< 18` back pill (exact iPhone Messages style)
+  rr(ctx, mx + 26, my + (isVert ? 38 : 34), 88, 42, 21);
+  ctx.fillStyle = '#EFEFF4';
+  ctx.fill();
+  ICON(ctx, 'chevL', mx + 36, my + (isVert ? 48 : 44), 22, '#111113', 2.5);
+  rr(ctx, mx + 64, my + (isVert ? 47 : 43), 38, 24, 12);
+  ctx.fillStyle = '#111113';
+  ctx.fill();
+  txt(ctx, '18', mx + 83, my + (isVert ? 59 : 55), 12.5, '#FFFFFF', 800, 'center', 'SORA');
+
+  // Center circular avatar + contact capsule underneath
+  const hcx = mx + mw / 2;
+  ctx.beginPath();
+  ctx.arc(hcx, my + (isVert ? 44 : 38), isVert ? 25 : 22, 0, Math.PI * 2);
+  ctx.fillStyle = '#111113';
+  ctx.fill();
+  ICON(ctx, 'volume', hcx - (isVert ? 12 : 11), my + (isVert ? 32 : 27), isVert ? 24 : 22, '#FFFFFF');
+
+  rr(ctx, hcx - 78, my + (isVert ? 78 : 68), 156, 32, 16);
+  ctx.fillStyle = '#EFEFF4';
+  ctx.fill();
+  txt(ctx, 'Vault Clips  ›', hcx, my + (isVert ? 94 : 84), 14, '#111113', 700, 'center', 'SORA');
+
+  // Right video icon circle
+  ctx.beginPath();
+  ctx.arc(mx + mw - 50, my + (isVert ? 59 : 55), 21, 0, Math.PI * 2);
+  ctx.fillStyle = '#EFEFF4';
+  ctx.fill();
+  ICON(ctx, 'video', mx + mw - 61, my + (isVert ? 48 : 44), 22, '#111113', 2.1);
+
+  // ---- PASO 1: USER'S SENT MESSAGE BUBBLE ON RIGHT (with iMessage tail + Link/Video) ----
+  if (sendP > 0.01) {
+    const bw = isVert ? 524 : 488;
+    const bh = isVert ? 122 : 108;
+    const bx = mx + mw - bw - 38;
+    const by = my + headH + (isVert ? 34 : 24);
+
+    ctx.save();
+    ctx.globalAlpha *= clamp(sendP * 1.4);
+    ctx.translate(bx + bw / 2, by + bh / 2);
+    ctx.scale(0.86 + 0.14 * sendP, 0.86 + 0.14 * sendP);
+    ctx.translate(-(bx + bw / 2), -(by + bh / 2));
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.10)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+    rr(ctx, bx, by, bw, bh, 26);
+    ctx.fillStyle = '#111113';
+    ctx.fill();
+    // Authentic iMessage bottom-right bubble tail
+    ctx.beginPath();
+    ctx.moveTo(bx + bw - 6, by + bh - 18);
+    ctx.quadraticCurveTo(bx + bw + 2, by + bh + 2, bx + bw + 14, by + bh + 4);
+    ctx.quadraticCurveTo(bx + bw - 8, by + bh + 4, bx + bw - 20, by + bh - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Platform badge strip inside sent bubble (inset cleanly past top-left tapback corner)
+    ICON(ctx, 'tiktok', bx + 34, by + (isVert ? 20 : 17), 20, '#FFFFFF');
+    ICON(ctx, 'instagram', bx + 60, by + (isVert ? 20 : 17), 20, '#D4D4D8', 2.0);
+    txt(ctx, 'Link de TikTok / IG  •  o Video', bx + 90, by + (isVert ? 30 : 27), isVert ? 14 : 13, '#A1A1AA', 600, 'left', 'MAN');
+    txt(ctx, 'https://vm.tiktok.com/ZMk9x7Q2/', bx + 34, by + (isVert ? 78 : 69), isVert ? 19.5 : 18, '#FFFFFF', 700, 'left', 'JBM');
+
+    // Delivery receipt below user bubble
+    txt(
+      ctx,
+      isCheck ? 'Procesado ✓' : 'Enviado',
+      bx + bw - 4,
+      by + bh + (isVert ? 20 : 17),
+      12.5,
+      isCheck ? '#111113' : '#8E8E93',
+      isCheck ? 700 : 600,
+      'right',
+      'MAN'
+    );
+
+    // ---- PASO 2 & PASO 4: iMESSAGE TAPBACK REACTION BADGE ON TOP-LEFT CORNER (⏳ -> ✓) ----
+    if (waitP > 0.01) {
+      const rx = bx - 4, ry = by - 4;
+      const rScale = isCheck ? (0.78 + 0.22 * checkP) : waitP;
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(rScale, rScale);
+
+      // Two tiny iMessage thought-bubble connector dots
+      ctx.beginPath();
+      ctx.arc(18, 22, 5.5, 0, Math.PI * 2);
+      ctx.arc(25, 29, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = isCheck ? '#111113' : '#FFFFFF';
+      ctx.fill();
+
+      // Main circular Tapback pill
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, isVert ? 28 : 25, 0, Math.PI * 2);
+      ctx.fillStyle = isCheck ? '#111113' : '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, isVert ? 28 : 25, 0, Math.PI * 2);
+      ctx.strokeStyle = isCheck ? '#FFFFFF' : '#111113';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      if (isCheck) {
+        ICON(ctx, 'check', -13, -13, 26, '#FFFFFF', 3.2);
+      } else {
+        ctx.save();
+        ctx.rotate(Math.sin((t - 11.0) * 6) * 0.14);
+        ICON(ctx, 'hourglass', -12, -12, 24, '#111113', 2.3);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Floating status callout beside the tapback badge so the reaction is crystal-clear!
+      const pillAlpha = isCheck ? clamp(checkP * 1.4) : clamp(waitP * 1.4);
+      ctx.save();
+      ctx.globalAlpha *= pillAlpha;
+      const px = rx - (isVert ? 196 : 186), py = ry - 16, pw = isVert ? 156 : 148, ph = 32;
+      rr(ctx, px, py, pw, ph, 16);
+      ctx.fillStyle = isCheck ? '#111113' : '#F2F2F7';
+      ctx.fill();
+      ctx.strokeStyle = isCheck ? '#111113' : '#D1D1D6';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      txt(
+        ctx,
+        isCheck ? '✓ Listo' : 'En espera...',
+        px + pw / 2,
+        py + ph / 2,
+        13,
+        isCheck ? '#FFFFFF' : '#111113',
+        800,
+        'center',
+        'SORA'
+      );
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // ---- TYPING INDICATOR BUBBLE (`• • •`) WHILE BOT PREPARES REPLIES (11.12s – 12.26s) ----
+  if (t >= 11.10 && t < 12.30) {
+    const tp = clamp((t - 11.10) / 0.22) * (1 - prog(t, 12.12, 12.30));
+    const tx = mx + 44, ty = my + headH + (isVert ? 206 : 172);
+    ctx.save();
+    ctx.globalAlpha *= tp;
+    rr(ctx, tx, ty, 92, 48, 24);
+    ctx.fillStyle = '#EFEFF4';
+    ctx.fill();
+    for (let d = 0; d < 3; d++) {
+      const dy = Math.sin(t * 9 - d * 1.1) * 4;
+      ctx.beginPath();
+      ctx.arc(tx + 28 + d * 18, ty + 24 + dy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#8E8E93';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---- PASO 3: BOT REPLIES WITH (A) SOUND STICKER + (B) CLEAN VIDEO! ----
+  if (sticP > 0.01) {
+    // Authentic iMessage Thread Quote Pill + Curved Reply Connector (`╰─`) on Left
+    const qx = mx + 44, qy = my + headH + (isVert ? 174 : 148);
+    ctx.save();
+    ctx.globalAlpha *= clamp(sticP * 1.3);
+    rr(ctx, qx, qy, 212, 30, 15);
+    ctx.fillStyle = '#F2F2F7';
+    ctx.fill();
+    ctx.strokeStyle = '#E5E5EA';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    txt(ctx, 'vm.tiktok.com/ZMk9x7Q2/', qx + 106, qy + 15, 11.5, '#6E6E73', 600, 'center', 'JBM');
+
+    // Curved iOS connector line `╰─`
+    ctx.beginPath();
+    ctx.moveTo(qx + 22, qy + 30);
+    ctx.quadraticCurveTo(qx + 22, qy + 50, qx + 44, qy + 50);
+    ctx.strokeStyle = '#D1D1D6';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+
+    if (isVert) {
+      // ---- VERTICAL 9:16 STACKED CONVERSATION LAYOUT ----
+      // Reply #1: Sound Sticker Bubble (y = headH + 232)
+      const sx = mx + 44, sy = my + headH + 232 + (1 - sticP) * 26, sw = 248, sh = 316;
+      ctx.save();
+      ctx.globalAlpha *= clamp(sticP * 1.4);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, sx, sy, sw, sh, 24);
+      ctx.fillStyle = '#1C1C1E';
+      ctx.fill();
+      ctx.restore();
+      drawShhhFrame(ctx, ASSETS.shhhSheet, Math.max(0, (t - 12.26) * 1.15), sx + 8, sy + 8, sw - 16, sh - 16, { radius: 18, fit: 'cover' });
+      drawStickerAudioBadge(ctx, sx + 34, sy + 34, 18, t >= 12.60, t);
+
+      // Label pill beside Reply #1
+      rr(ctx, sx + sw + 24, sy + sh / 2 - 34, 336, 68, 22);
+      ctx.fillStyle = '#F5F5F7';
+      ctx.fill();
+      ctx.strokeStyle = '#E5E5EA';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ICON(ctx, 'volume', sx + sw + 46, sy + sh / 2 - 12, 24, '#111113');
+      txt(ctx, '1. Manda el Sticker', sx + sw + 82, sy + sh / 2 - 10, 19, '#111113', 800, 'left', 'SORA');
+      txt(ctx, 'Primeros 10s con sonido real', sx + sw + 82, sy + sh / 2 + 15, 14.5, '#6E6E73', 600, 'left', 'MAN');
+      ctx.restore();
+
+      // Reply #2: Clean No-Watermark Video Bubble right below (`vidP`, y = headH + 572)
+      if (vidP > 0.01) {
+        const vx = mx + 44, vy = my + headH + 572 + (1 - vidP) * 26, vw = 344, vh = 374;
+        ctx.save();
+        ctx.globalAlpha *= clamp(vidP * 1.4);
+
+        // Light-gray iMessage bubble container + bottom-left tail
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.10)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        rr(ctx, vx, vy, vw, vh, 26);
+        ctx.fillStyle = '#EFEFF4';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(vx + 6, vy + vh - 18);
+        ctx.quadraticCurveTo(vx - 2, vy + vh + 2, vx - 14, vy + vh + 4);
+        ctx.quadraticCurveTo(vx + 8, vy + vh + 4, vx + 20, vy + vh - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        txt(ctx, 'Video Limpio  •  Sin marca de agua', vx + 18, vy + 22, 13.5, '#111113', 700, 'left', 'SORA');
+        ctx.save();
+        rr(ctx, vx + 10, vy + 40, vw - 20, vh - 50, 18);
+        ctx.clip();
+        drawShhhFrame(ctx, ASSETS.shhhSheet, Math.max(0, (t - 13.30) * 1.1 + 0.4), vx + 10, vy + 40, vw - 20, vh - 50, { radius: 0, fit: 'cover' });
+        const vg = ctx.createLinearGradient(vx, vy + vh - 74, vx, vy + vh);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,0.78)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(vx, vy + vh - 74, vw, 74);
+
+        ctx.beginPath();
+        ctx.arc(vx + vw / 2, vy + 40 + (vh - 50) / 2, 32, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.fill();
+        ICON(ctx, 'play', vx + vw / 2 - 12, vy + 40 + (vh - 50) / 2 - 14, 28, '#111113');
+
+        rr(ctx, vx + vw - 134, vy + 52, 112, 26, 13);
+        ctx.fillStyle = 'rgba(17, 17, 19, 0.82)';
+        ctx.fill();
+        txt(ctx, '✓ SIN MARCA', vx + vw - 78, vy + 65, 10.5, '#FFFFFF', 800, 'center', 'JBM');
+
+        ICON(ctx, 'videoSolid', vx + 22, vy + vh - 33, 15, '#FFFFFF');
+        txt(ctx, '0:28 · HD', vx + 44, vy + vh - 25, 13, '#FFFFFF', 700, 'left', 'JBM');
+        ctx.restore();
+
+        // Label pill beside Reply #2
+        rr(ctx, vx + vw + 24, vy + vh / 2 - 34, 456, 68, 22);
+        ctx.fillStyle = '#F5F5F7';
+        ctx.fill();
+        ctx.strokeStyle = '#E5E5EA';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ICON(ctx, 'download', vx + vw + 46, vy + vh / 2 - 12, 24, '#111113', 2.2);
+        txt(ctx, '2. Y manda el Video', vx + vw + 82, vy + vh / 2 - 10, 19, '#111113', 800, 'left', 'SORA');
+        txt(ctx, 'Limpio en HD sin logos ni marca', vx + vw + 82, vy + vh / 2 + 15, 14.5, '#6E6E73', 600, 'left', 'MAN');
+
+        ctx.restore();
+      }
+    } else {
+      // ---- HORIZONTAL 16:9 CLEAN SIDE-BY-SIDE REPLY BUBBLES ----
+      const baseY = my + headH + 196;
+
+      // Reply #1: Sound Sticker on Left
+      const sx = mx + 44, sy = baseY + (1 - sticP) * 24, sw = 300, sh = 386;
+      ctx.save();
+      ctx.globalAlpha *= clamp(sticP * 1.4);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, sx, sy, sw, sh, 24);
+      ctx.fillStyle = '#1C1C1E';
+      ctx.fill();
+      ctx.restore();
+      drawShhhFrame(ctx, ASSETS.shhhSheet, Math.max(0, (t - 12.26) * 1.15), sx + 8, sy + 8, sw - 16, sh - 56, { radius: 18, fit: 'cover' });
+      drawStickerAudioBadge(ctx, sx + 34, sy + 34, 18, t >= 12.60, t);
+      txt(ctx, '1. Sticker con Sonido (10s)', sx + sw / 2, sy + sh - 24, 14.5, '#F5F5F7', 700, 'center', 'SORA');
+      ctx.restore();
+
+      // Reply #2: Clean No-Watermark Video right beside it
+      if (vidP > 0.01) {
+        const vx = mx + 372, vy = baseY + (1 - vidP) * 24, vw = 340, vh = 386;
+        ctx.save();
+        ctx.globalAlpha *= clamp(vidP * 1.4);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.10)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        rr(ctx, vx, vy, vw, vh, 24);
+        ctx.fillStyle = '#EFEFF4';
+        ctx.fill();
+        ctx.restore();
+
+        txt(ctx, '2. Video Limpio (Sin Marca)', vx + vw / 2, vy + sh - 24, 14.5, '#111113', 700, 'center', 'SORA');
+        ctx.save();
+        rr(ctx, vx + 8, vy + 8, vw - 16, vh - 56, 18);
+        ctx.clip();
+        drawShhhFrame(ctx, ASSETS.shhhSheet, Math.max(0, (t - 13.30) * 1.1 + 0.4), vx + 8, vy + 8, vw - 16, vh - 56, { radius: 0, fit: 'cover' });
+        ctx.beginPath();
+        ctx.arc(vx + vw / 2, vy + 8 + (vh - 56) / 2, 30, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.fill();
+        ICON(ctx, 'play', vx + vw / 2 - 11, vy + 8 + (vh - 56) / 2 - 13, 26, '#111113');
+
+        rr(ctx, vx + vw - 128, vy + 20, 108, 26, 13);
+        ctx.fillStyle = 'rgba(17, 17, 19, 0.82)';
+        ctx.fill();
+        txt(ctx, '✓ SIN MARCA', vx + vw - 74, vy + 33, 10.5, '#FFFFFF', 800, 'center', 'JBM');
+        ctx.restore();
+        ctx.restore();
+      }
+    }
+  }
+
+  // ---- BOTTOM iPHONE iMESSAGE INPUT BAR (`+` | `Mensaje • Link o video` | waveform) ----
+  const footH = isVert ? 88 : 78;
+  const fy = my + mh - footH;
+  ctx.fillStyle = '#F9F9FB';
+  ctx.fillRect(mx, fy, mw, footH);
+  ctx.fillStyle = '#E5E5EA';
+  ctx.fillRect(mx, fy, mw, 1);
+
+  ctx.beginPath();
+  ctx.arc(mx + 46, fy + footH / 2, 21, 0, Math.PI * 2);
+  ctx.fillStyle = '#EFEFF4';
+  ctx.fill();
+  ICON(ctx, 'plus', mx + 34, fy + footH / 2 - 12, 24, '#111113', 2.3);
+
+  rr(ctx, mx + 82, fy + (footH - 44) / 2, mw - 112, 44, 22);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.strokeStyle = '#D1D1D6';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  txt(ctx, 'Mensaje  •  Pega un link o envía un video', mx + 106, fy + footH / 2, 15, '#8E8E93', 500, 'left', 'MAN');
+
+  // Mini iMessage voice-waveform bars on right of input pill
+  for (let b = 0; b < 5; b++) {
+    const bh = [8, 16, 22, 14, 9][b];
+    rr(ctx, mx + mw - 68 + b * 5.5, fy + footH / 2 - bh / 2, 2.6, bh, 1.3);
+    ctx.fillStyle = '#8E8E93';
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawAct3UserModal(ctx, t) {
+  if (t < 9.15 || t > 16.05) return;
+  const inn = E.outExpo(prog(t, 9.20, 9.68));
+  const out = E.inOut(prog(t, 15.62, 16.00));
+  const al = inn * (1 - out);
+  if (al <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = al;
+
+  let activeFloat = 0;
+  for (let i = 1; i < ACT3_MODAL_STEPS.length; i++) {
+    activeFloat += E.inOut(prog(t, ACT3_MODAL_STEPS[i].t - 0.10, ACT3_MODAL_STEPS[i].t + 0.24));
+  }
+
+  // Left Column: Apple Kinetic Step-by-Step Selector
+  const LX = 116, baseY = 294, rowGap = 152;
+  txt(ctx, 'CÓMO FUNCIONA  •  PASO A PASO', LX, 182, 14.5, '#6E6E73', 800, 'left', 'JBM');
+
+  const dotY = baseY + activeFloat * rowGap;
+  ctx.save();
+  const dg = ctx.createRadialGradient(LX - 34, dotY, 2, LX - 34, dotY, 26);
+  dg.addColorStop(0, 'rgba(17,17,19,0.28)');
+  dg.addColorStop(1, 'rgba(17,17,19,0)');
+  ctx.fillStyle = dg;
+  ctx.beginPath(); ctx.arc(LX - 34, dotY, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(LX - 34, dotY, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#111113';
+  ctx.fill();
+  ctx.restore();
+
+  ACT3_MODAL_STEPS.forEach((st, idx) => {
+    const focus = clamp(1 - Math.abs(activeFloat - idx));
+    const ry = baseY + idx * rowGap;
+    sora(ctx, lerp(38, 48, focus), focus > 0.5 ? 800 : 700);
+    ctx.fillStyle = mixRGBA('#A1A1AA', '#111113', focus, lerp(0.42, 1, focus));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const lw = ctx.measureText(st.label).width;
+    ctx.fillText(st.label, LX + focus * 8, ry);
+
+    if (focus > 0.35) {
+      ctx.save();
+      ctx.globalAlpha *= (focus - 0.35) / 0.65;
+      const bx = LX + focus * 8 + lw + 16;
+      rr(ctx, bx, ry - 15, 86, 30, 15);
+      ctx.fillStyle = '#111113';
+      ctx.fill();
+      txt(ctx, st.badge, bx + 43, ry, 11.5, '#FFFFFF', 800, 'center', 'JBM');
+      ctx.restore();
+    }
+
+    if (focus > 0.08) {
+      ctx.save();
+      ctx.globalAlpha *= focus;
+      txt(ctx, st.sub, LX + 8, ry + 42, 17.5, '#6E6E73', 600, 'left', 'MAN');
+      ctx.restore();
+    }
+  });
+
+  // Right Column: Floating Apple White iPhone-Messages Modal
+  ctx.save();
+  ctx.translate((1 - inn) * 70, out * 36);
+  drawAppleMessagesModalCard(ctx, t, 856, 68, 968, 944, false);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawVertAct3UserModal(ctx, t) {
+  if (t < 9.15 || t > 16.05) return;
+  const inn = E.outExpo(prog(t, 9.20, 9.68));
+  const out = E.inOut(prog(t, 15.62, 16.00));
+  const al = inn * (1 - out);
+  if (al <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = al;
+
+  let activeFloat = 0;
+  for (let i = 1; i < ACT3_MODAL_STEPS.length; i++) {
+    activeFloat += E.inOut(prog(t, ACT3_MODAL_STEPS[i].t - 0.10, ACT3_MODAL_STEPS[i].t + 0.24));
+  }
+
+  // Top Step-by-Step Header
+  txt(ctx, 'CÓMO FUNCIONA  •  PASO A PASO', 540, 178, 14.5, '#6E6E73', 800, 'center', 'JBM');
+
+  ACT3_MODAL_STEPS.forEach((st, idx) => {
+    const focus = clamp(1 - Math.abs(activeFloat - idx));
+    if (focus <= 0.02) return;
+    const dy = (idx - activeFloat) * 28;
+    ctx.save();
+    ctx.globalAlpha *= focus;
+    ctx.translate(0, dy);
+    txt(ctx, `${st.tag}. ${st.label}`, 540, 238, 46, '#111113', 800, 'center', 'SORA');
+    txt(ctx, st.sub, 540, 286, 20.5, '#52525B', 600, 'center', 'MAN');
+    ctx.restore();
+  });
+
+  for (let i = 0; i < 4; i++) {
+    const f = clamp(1 - Math.abs(activeFloat - i));
+    const dw = lerp(8, 30, f);
+    rr(ctx, 540 - 46 + i * 25 - (dw - 8) / 2, 320, dw, 8, 4);
+    ctx.fillStyle = mixHex('#D4D4D8', '#111113', f);
+    ctx.fill();
+  }
+
+  // Center Floating Apple White iPhone-Messages Modal
+  ctx.save();
+  ctx.translate(0, (1 - inn) * 68 + out * 40);
+  drawAppleMessagesModalCard(ctx, t, 68, 356, 944, 1284, true);
+  ctx.restore();
+
+  ctx.restore();
+}
+
 function drawVerticalOverlay(ctx, t, userMode = false) {
-  const DK = darkAt(t);
+  const DK = darkAt(t, userMode);
   drawVertAct1Hook(ctx, t);
   drawVertAct2OrbitOverlay(ctx, t);
   if (userMode) {
-    drawVertChapterCaption(ctx, t, 10.95, 15.80, 'TIKTOK & INSTAGRAM', 'Manda el link al grupo', 'Saca el video sin marca de agua y crea el sticker.', DK);
+    drawVertAct3UserModal(ctx, t);
   } else {
     drawVertChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel en Discord', 'QR 4K y código de 8 dígitos al instante.', DK);
   }
@@ -2884,11 +3423,11 @@ export function drawMasterOverlay(ctx, t, vert = false, userMode = false) {
     drawVerticalOverlay(ctx, t, userMode);
     return;
   }
-  const DK = darkAt(t);
+  const DK = darkAt(t, userMode);
   drawAct1Hook(ctx, t);
   drawAct2OrbitOverlay(ctx, t);
   if (userMode) {
-    drawChapterCaption(ctx, t, 10.95, 15.80, 'TIKTOK & INSTAGRAM', 'Manda el link al grupo: saca el video sin marca de agua y lo convierte en sticker.', DK);
+    drawAct3UserModal(ctx, t);
   } else {
     drawChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel con QR 4K, código de 8 dígitos y estado en vivo.', DK);
   }
