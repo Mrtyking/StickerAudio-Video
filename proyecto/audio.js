@@ -177,86 +177,31 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   }
 
   // =========================================================================
-  // 1. PROCEDURAL APPLE × HOLO MINIMAL RHYTHMIC GROOVE (120 BPM, 0.5s/beat)
-  //    Warm sub-bass + crisp modern rim/shaker + silky electric-piano chords
-  //    + Special Hero Musical Burst at 26.08s when the Sound Sticker is tapped!
+  // 1. REAL TRACK BED: "MONTAGEM ALQUIMIA" (h6itam, n7san7os & Mc Menor Do Alvorada)
+  //    Calibrated low & warm ("musica bajita todo equilibrado bien") with silky
+  //    one-pole 8.5 kHz warmth filter so UI clicks, sticker audio & TikTok voice shine!
   // =========================================================================
-  function synthNote(bufL, bufR, tStart, dur, freq, amp, type = 'epiano', pan = 0) {
-    const i0 = Math.max(0, Math.round(tStart * SR));
-    const len = Math.min(N - i0, Math.round(dur * SR));
-    if (len <= 0) return;
-    const th = (pan + 1) * Math.PI / 4;
-    const gL = Math.cos(th) * 1.414 * amp, gR = Math.sin(th) * 1.414 * amp;
+  const MONTAGEM = loadSfx('montagem_alquimia.wav');
+  if (MONTAGEM) {
+    let pk = 1e-6;
+    for (let i = 0; i < MONTAGEM.L.length; i++) {
+      pk = Math.max(pk, Math.abs(MONTAGEM.L[i]), Math.abs(MONTAGEM.R[i]));
+    }
+    const norm = 1 / pk;
+    const aLP = Math.exp(-2 * Math.PI * 8500 / SR);
+    let lpL = 0, lpR = 0;
+    const len = Math.min(N, MONTAGEM.L.length);
     for (let i = 0; i < len; i++) {
-      const u = i / SR;
-      let s = 0;
-      if (type === 'sub') {
-        // Punchy pitch-enveloped warm sub kick/bass
-        const fEnv = freq * (1 + 1.8 * Math.exp(-u * 38));
-        const env = Math.min(1, u / 0.004) * Math.exp(-u * 6.2);
-        s = Math.sin(2 * Math.PI * fEnv * u) * env;
-      } else if (type === 'bass') {
-        const env = Math.min(1, u / 0.008) * Math.exp(-u * 4.2) * (1 - u / dur);
-        s = (Math.sin(2 * Math.PI * freq * u) + 0.32 * Math.sin(4 * Math.PI * freq * u) * Math.exp(-u * 8)) * env;
-      } else if (type === 'epiano') {
-        const env = Math.min(1, u / 0.012) * Math.exp(-u * 2.4) * Math.min(1, (dur - u) / 0.06);
-        const mod = Math.sin(2 * Math.PI * freq * 2 * u) * 0.45 * Math.exp(-u * 7);
-        s = (Math.sin(2 * Math.PI * freq * u + mod) + 0.18 * Math.sin(2 * Math.PI * freq * 3 * u) * Math.exp(-u * 9)) * env;
-      } else if (type === 'lead') {
-        // Vibrant tropical/synth pluck for the Sound Sticker playback demo!
-        const env = Math.min(1, u / 0.005) * Math.exp(-u * 4.8);
-        const vib = 1 + 0.003 * Math.sin(2 * Math.PI * 6 * u);
-        s = (Math.sin(2 * Math.PI * freq * vib * u) + 0.45 * Math.sin(4 * Math.PI * freq * u) * Math.exp(-u * 12) + 0.2 * Math.sin(6 * Math.PI * freq * u) * Math.exp(-u * 18)) * env;
-      } else if (type === 'hat') {
-        // Crisp filtered noise micro-hat
-        const env = Math.exp(-u * 65);
-        const n1 = Math.sin(i * 12.9898) * 43758.5453;
-        const white = (n1 - Math.floor(n1)) * 2 - 1;
-        s = white * Math.sin(2 * Math.PI * 6200 * u) * env;
-      }
-      bufL[i0 + i] += s * gL;
-      bufR[i0 + i] += s * gR;
+      const tSec = i / SR;
+      const nightDip = (tSec >= 29.0 && tSec <= 31.2) ? 0.78 : 1.0;
+      const rawL = MONTAGEM.L[i] * norm * nightDip;
+      const rawR = MONTAGEM.R[i] * norm * nightDip;
+      lpL = rawL * (1 - aLP) + lpL * aLP;
+      lpR = rawR * (1 - aLP) + lpR * aLP;
+      musL[i] = lpL;
+      musR[i] = lpR;
     }
-  }
-
-  const midi = m => 440 * Math.pow(2, (m - 69) / 12);
-  // Warm modern chord progression (Fmaj9 -> G6 -> Am9 -> Em7) starting right after BAM (3.18s)
-  const beat = 0.50; // 120 BPM
-  const startBeatT = TL.hook.bam;
-  const progChords = [
-    { bass: 41, notes: [60, 64, 67, 71] }, // Fmaj9
-    { bass: 43, notes: [62, 67, 71, 74] }, // G6
-    { bass: 45, notes: [60, 64, 67, 71] }, // Am9
-    { bass: 40, notes: [59, 62, 67, 71] }, // Em7
-  ];
-
-  for (let bar = 0; bar < 22; bar++) {
-    const tBar = startBeatT + bar * 4 * beat;
-    if (tBar >= TL.cta.in + 1.2) break;
-    const ch = progChords[bar % progChords.length];
-    // Lower energy during Night studio (29.5–31.3s) for atmospheric contrast
-    const isNight = tBar >= 28.8 && tBar < 31.2;
-    const energy = isNight ? 0.48 : (tBar >= 25.8 && tBar < 27.9 ? 1.15 : 0.78);
-
-    // Warm electric piano chord wash on beat 1
-    ch.notes.forEach((m, ni) => {
-      synthNote(musL, musR, tBar, 1.9, midi(m), 0.032 * energy, 'epiano', -0.35 + ni * 0.24);
-    });
-
-    // Groove across the 4 beats of the bar
-    for (let b = 0; b < 4; b++) {
-      const tb = tBar + b * beat;
-      if (tb >= DUR - 1.5) break;
-      if (b === 0 || b === 2) {
-        synthNote(musL, musR, tb, 0.36, 55, 0.11 * energy, 'sub', 0);
-      }
-      if (!isNight && (b === 0 || b === 1.5 || b === 2)) {
-        synthNote(musL, musR, tb, 0.42, midi(ch.bass), 0.065 * energy, 'bass', 0);
-      }
-      if (!isNight) {
-        synthNote(musL, musR, tb + beat * 0.5, 0.08, 8000, 0.022 * energy, 'hat', (b % 2 ? 0.25 : -0.25));
-      }
-    }
+    cues.push(['0.00', 'musica de fondo suave: MONTAGEM ALQUIMIA (h6itam, n7san7os & Mc Menor Do Alvorada)']);
   }
 
   // SPECIAL HERO MOMENTS: When cursor clicks the sticker's 🔇 -> 🔊 audio icon in Act 1 (1.70s) and Act 5 (25.38s),
@@ -269,11 +214,6 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   if (SHHH_CLIP) {
     addSfx(SHHH_CLIP, TL.convert.soundBurst[0], -1.5, 0.12, 'start', 'suena el audio real del Sticker con Sonido (shhh_10s.wav)', 0.90);
   }
-
-  // Warm resolving finale chord on CTA (42.95s – 47.6s)
-  [48, 60, 64, 67, 71, 74].forEach((m, i) => {
-    synthNote(musL, musR, TL.cta.wordmark, 4.5, midi(m), i === 0 ? 0.08 : 0.036, i === 0 ? 'bass' : 'epiano', -0.4 + i * 0.16);
-  });
 
   // =========================================================================
   // 2. FRAME-ACCURATE STUDIO FOLEY & MOTION GRAPHICS SFX
@@ -383,23 +323,45 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   addSfx(CLICK, CT.clickPrimary, -5, 0.0, 'onset', 'clic final en discord.gg/nexoauth2');
 
   // =========================================================================
-  // 3. MASTERING: SMOOTH SIDECHAIN DUCKING + 35Hz HIGH-PASS + LOOKAHEAD LIMITER
+  // 3. TIKTOK SPANISH VOICEOVER TRACK (`vo/vo_01.wav` .. `vo_11.wav`)
   // =========================================================================
-  // Smooth sidechain envelope (5 ms attack, 180 ms release)
-  let env = 0;
-  const att = Math.exp(-1 / (0.005 * SR)), rel = Math.exp(-1 / (0.18 * SR));
-  const mixL = new Float64Array(N), mixR = new Float64Array(N);
-  for (let i = 0; i < N; i++) {
-    const tSec = i / SR;
-    const inStickerPlay = tSec >= TL.convert.soundBurst[0] - 0.05 && tSec <= TL.convert.soundBurst[1] + 0.08;
-    const target = inStickerPlay ? 0.88 : Math.min(0.68, sidechain[i]);
-    env = target > env ? target + (env - target) * att : target + (env - target) * rel;
-    const duck = 1 - env;
-    mixL[i] = musL[i] * duck + sfxL[i];
-    mixR[i] = musR[i] * duck + sfxR[i];
+  const voL = new Float64Array(N), voR = new Float64Array(N), voDuck = new Float64Array(N);
+  const VO_SEGMENTS = [
+    ['vo/vo_01.wav',  0.06],
+    ['vo/vo_02.wav',  3.24],
+    ['vo/vo_03.wav',  4.72],
+    ['vo/vo_04.wav',  9.34],
+    ['vo/vo_05.wav', 16.10],
+    ['vo/vo_06.wav', 20.72],
+    ['vo/vo_07.wav', 28.08],
+    ['vo/vo_08.wav', 31.50],
+    ['vo/vo_09.wav', 36.82],
+    ['vo/vo_10.wav', 39.56],
+    ['vo/vo_11.wav', 43.05],
+  ];
+  for (const [vf, vt] of VO_SEGMENTS) {
+    const clip = loadSfx(vf);
+    if (!clip) continue;
+    let pk = 1e-6;
+    for (let i = 0; i < clip.L.length; i++) pk = Math.max(pk, Math.abs(clip.L[i]), Math.abs(clip.R[i]));
+    const gVo = Math.pow(10, -2.2 / 20) / pk; // Clean -2.2 dBFS voice peak
+    const i0 = Math.max(0, Math.round(vt * SR));
+    const len = Math.min(N - i0, clip.L.length);
+    const fade = Math.min(Math.floor(0.015 * SR), Math.floor(len / 4));
+    for (let i = 0; i < len; i++) {
+      let env = 1;
+      if (i < fade) env = i / fade;
+      else if (i > len - fade) env = (len - i) / fade;
+      voL[i0 + i] += clip.L[i] * gVo * env;
+      voR[i0 + i] += clip.R[i] * gVo * env;
+      // Smooth voiceover ducking envelope on background music
+      voDuck[i0 + i] = Math.max(voDuck[i0 + i], 0.58);
+    }
   }
 
-  // 2nd-order Butterworth High-Pass at 35 Hz to keep sub-bass tight and clean
+  // =========================================================================
+  // 4. MASTERING HELPER: BALANCED MUSIC BED + SIDECHAIN + 35Hz HPF + LIMITER
+  // =========================================================================
   function highPass35(x) {
     const w0 = 2 * Math.PI * 35 / SR, cosw = Math.cos(w0), alpha = Math.sin(w0) / Math.SQRT2;
     const b0 = (1 + cosw) / 2, b1 = -(1 + cosw), b2 = (1 + cosw) / 2;
@@ -412,80 +374,100 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
       x[i] = y0;
     }
   }
-  highPass35(mixL);
-  highPass35(mixR);
 
-  // Normalize pre-limiter to +4.5 dB so peaks kiss the lookahead limiter cleanly while dialogue/UI sits loud & crisp
-  let maxPeak = 1e-9;
-  for (let i = 0; i < N; i++) maxPeak = Math.max(maxPeak, Math.abs(mixL[i]), Math.abs(mixR[i]));
-  const preGain = Math.pow(10, 4.2 / 20) / maxPeak;
-  for (let i = 0; i < N; i++) { mixL[i] *= preGain; mixR[i] *= preGain; }
+  function renderMasterWav(outFileName, { musicDb = -16.5, includeVoice = false, sfxGainDb = 0.0 } = {}) {
+    const musGain = Math.pow(10, musicDb / 20);
+    const sfxGain = Math.pow(10, sfxGainDb / 20);
+    const att = Math.exp(-1 / (0.008 * SR)), rel = Math.exp(-1 / (0.22 * SR));
+    let env = 0;
+    const mixL = new Float64Array(N), mixR = new Float64Array(N);
 
-  // 4 ms Lookahead Brickwall Limiter (1 ms blocks, -1.5 dBFS ceiling)
-  const ceil = Math.pow(10, -1.5 / 20);
-  const blk = Math.floor(SR / 1000);
-  const nb = Math.ceil(N / blk);
-  const pkBlk = new Float64Array(nb);
-  for (let b = 0; b < nb; b++) {
-    let m = 0;
-    const end = Math.min(N, (b + 1) * blk);
-    for (let i = b * blk; i < end; i++) m = Math.max(m, Math.abs(mixL[i]), Math.abs(mixR[i]));
-    pkBlk[b] = m;
-  }
-  const need = new Float64Array(nb);
-  for (let b = 0; b < nb; b++) {
-    let minG = 1;
-    for (let k = Math.max(0, b - 1); k <= Math.min(nb - 1, b + 5); k++) {
-      const g = Math.min(1, ceil / Math.max(pkBlk[k], 1e-9));
-      if (g < minG) minG = g;
+    for (let i = 0; i < N; i++) {
+      const tSec = i / SR;
+      const inSticker1 = tSec >= TL.hook.hookAudio[0] - 0.04 && tSec <= TL.hook.hookAudio[1] + 0.06;
+      const inSticker2 = tSec >= TL.convert.soundBurst[0] - 0.04 && tSec <= TL.convert.soundBurst[1] + 0.08;
+      let target = Math.min(0.42, sidechain[i] * 0.65);
+      if (includeVoice && voDuck[i] > target) target = voDuck[i];
+      if (inSticker1 || inSticker2) target = 0.90;
+
+      env = target > env ? target + (env - target) * att : target + (env - target) * rel;
+      const duck = 1 - env;
+      mixL[i] = musL[i] * musGain * duck + sfxL[i] * sfxGain + (includeVoice ? voL[i] : 0);
+      mixR[i] = musR[i] * musGain * duck + sfxR[i] * sfxGain + (includeVoice ? voR[i] : 0);
     }
-    need[b] = minG;
-  }
-  const gCurve = new Float64Array(nb);
-  let curG = 1;
-  const kRel = Math.exp(-1 / 85);
-  for (let b = 0; b < nb; b++) {
-    curG = need[b] < curG ? need[b] : need[b] + (curG - need[b]) * kRel;
-    gCurve[b] = curG;
+
+    highPass35(mixL);
+    highPass35(mixR);
+
+    // 4 ms Lookahead Brickwall Safety Limiter (-1.2 dBFS ceiling, NO artificial upward pumping!)
+    const ceil = Math.pow(10, -1.2 / 20);
+    const blk = Math.floor(SR / 1000);
+    const nb = Math.ceil(N / blk);
+    const pkBlk = new Float64Array(nb);
+    for (let b = 0; b < nb; b++) {
+      let m = 0;
+      const end = Math.min(N, (b + 1) * blk);
+      for (let i = b * blk; i < end; i++) m = Math.max(m, Math.abs(mixL[i]), Math.abs(mixR[i]));
+      pkBlk[b] = m;
+    }
+    const need = new Float64Array(nb);
+    for (let b = 0; b < nb; b++) {
+      let minG = 1;
+      for (let k = Math.max(0, b - 1); k <= Math.min(nb - 1, b + 5); k++) {
+        const g = Math.min(1, ceil / Math.max(pkBlk[k], 1e-9));
+        if (g < minG) minG = g;
+      }
+      need[b] = minG;
+    }
+    const gCurve = new Float64Array(nb);
+    let curG = 1;
+    const kRel = Math.exp(-1 / 85);
+    for (let b = 0; b < nb; b++) {
+      curG = need[b] < curG ? need[b] : need[b] + (curG - need[b]) * kRel;
+      gCurve[b] = curG;
+    }
+
+    const fadeInSamples = Math.floor(0.04 * SR);
+    const fadeOutSamples = Math.floor(0.85 * SR);
+    for (let i = 0; i < N; i++) {
+      const bf = i / blk, b0 = Math.min(nb - 1, Math.floor(bf)), b1 = Math.min(nb - 1, b0 + 1);
+      let g = gCurve[b0] + (gCurve[b1] - gCurve[b0]) * (bf - b0);
+      if (i < fadeInSamples) g *= i / fadeInSamples;
+      if (i > N - fadeOutSamples) g *= (N - i) / fadeOutSamples;
+      mixL[i] *= g;
+      mixR[i] *= g;
+    }
+
+    const wavBuf = Buffer.alloc(44 + N * 4);
+    wavBuf.write('RIFF', 0);
+    wavBuf.writeUInt32LE(36 + N * 4, 4);
+    wavBuf.write('WAVE', 8);
+    wavBuf.write('fmt ', 12);
+    wavBuf.writeUInt32LE(16, 16);
+    wavBuf.writeUInt16LE(1, 20);
+    wavBuf.writeUInt16LE(2, 22);
+    wavBuf.writeUInt32LE(SR, 24);
+    wavBuf.writeUInt32LE(SR * 4, 28);
+    wavBuf.writeUInt16LE(4, 32);
+    wavBuf.writeUInt16LE(16, 34);
+    wavBuf.write('data', 36);
+    wavBuf.writeUInt32LE(N * 4, 40);
+    for (let i = 0; i < N; i++) {
+      wavBuf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, mixL[i])) * 32767), 44 + i * 4);
+      wavBuf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, mixR[i])) * 32767), 44 + i * 4 + 2);
+    }
+    fs.writeFileSync(path.join(OUT_DIR, outFileName), wavBuf);
   }
 
-  // Apply smooth gain curve + master fade-in (40 ms) & fade-out (0.85 s)
-  const fadeInSamples = Math.floor(0.04 * SR);
-  const fadeOutSamples = Math.floor(0.85 * SR);
-  for (let i = 0; i < N; i++) {
-    const bf = i / blk, b0 = Math.min(nb - 1, Math.floor(bf)), b1 = Math.min(nb - 1, b0 + 1);
-    let g = gCurve[b0] + (gCurve[b1] - gCurve[b0]) * (bf - b0);
-    if (i < fadeInSamples) g *= i / fadeInSamples;
-    if (i > N - fadeOutSamples) g *= (N - i) / fadeOutSamples;
-    mixL[i] *= g;
-    mixR[i] *= g;
-  }
+  // 1) Normal version master (`stems/mix.wav`): low & balanced MONTAGEM ALQUIMIA (-16.5 dBFS) + crisp UI SFX + sticker audio
+  renderMasterWav('mix.wav', { musicDb: -16.5, includeVoice: false, sfxGainDb: 2.2 });
 
-  // Write 48 kHz 16-bit Stereo WAV
-  const wavBuf = Buffer.alloc(44 + N * 4);
-  wavBuf.write('RIFF', 0);
-  wavBuf.writeUInt32LE(36 + N * 4, 4);
-  wavBuf.write('WAVE', 8);
-  wavBuf.write('fmt ', 12);
-  wavBuf.writeUInt32LE(16, 16);
-  wavBuf.writeUInt16LE(1, 20);
-  wavBuf.writeUInt16LE(2, 22);
-  wavBuf.writeUInt32LE(SR, 24);
-  wavBuf.writeUInt32LE(SR * 4, 28);
-  wavBuf.writeUInt16LE(4, 32);
-  wavBuf.writeUInt16LE(16, 34);
-  wavBuf.write('data', 36);
-  wavBuf.writeUInt32LE(N * 4, 40);
-  for (let i = 0; i < N; i++) {
-    wavBuf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, mixL[i])) * 32767), 44 + i * 4);
-    wavBuf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, mixR[i])) * 32767), 44 + i * 4 + 2);
-  }
-  const outWav = path.join(OUT_DIR, 'mix.wav');
-  fs.writeFileSync(outWav, wavBuf);
+  // 2) TikTok Narrated version master (`stems/mix_tiktok.wav`): Spanish creator narration + soft MONTAGEM ALQUIMIA (-18.5 dBFS) + UI SFX + sticker audio
+  renderMasterWav('mix_tiktok.wav', { musicDb: -18.5, includeVoice: true, sfxGainDb: 1.5 });
 
   cues.sort((a, b) => parseFloat(a[0]) - parseFloat(b[0]));
   const csvRows = ['segundo,que_suena', ...cues.map(([s, d]) => `${s},"${String(d).replace(/"/g, '""')}"`)];
   fs.writeFileSync(path.join(HERE, 'cues.csv'), csvRows.join('\n') + '\n', 'utf8');
 
-  console.log(`  Audio master OK   stems/mix.wav (${DUR.toFixed(1)} s · 48 kHz stereo · ${cues.length} eventos sincronizados)`);
+  console.log(`  Audio master OK   stems/mix.wav & stems/mix_tiktok.wav (${DUR.toFixed(1)} s · 48 kHz stereo · MONTAGEM ALQUIMIA + ${cues.length} SFX)`);
 })();

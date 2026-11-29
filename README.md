@@ -20,18 +20,21 @@ Proyecto de video programático de alta precisión (**Apple Keynote × Kinetic M
     9. **Hardware Spec Slam (`39.4s – 42.6s`):** Columnas arquitectónicas en gris titanio + golpes tipográficos (`Primeros 10s` · `48 kHz Opus` · `100% Nativo`).
     10. **Cierre Obsidiana × NexOAuth2 (`42.6s – 48.0s`):** Tipografía minimalista `StickerAudio`, botón interactivo centrado (`discord.gg/nexoauth2`) y firma `nexoauth2.com`.
 - **Diseño Sonoro Sincronizado (`proyecto/audio.js`):**
-  - Lee directamente `proyecto/src/timeline.js` para alinear al milisegundo cada tecla, clic, whoosh, switch, el **audio real de los primeros 10 segundos del sticker** al activar `🔊` en WhatsApp y la notificación de Discord con limitador *lookahead* a `-1.5 dBFS` (`48 kHz` estéreo).
+  - Genera automáticamente dos mezclas de estudio a `48 kHz` estéreo con limitador *lookahead* a `-1.5 dBFS` y *sidechain ducking* inteligente:
+    - **`stems/mix.wav` (Versión Normal `16:9`):** Pista de fondo **`MONTAGEM ALQUIMIA`** equilibrada suavemente + todos los SFX sincronizados al milisegundo (clics, tecleo, switches, whooshes, notificación de Discord) + el **audio real de los primeros 10 segundos del sticker** al pulsar `🔊`.
+    - **`stems/mix_tiktok.wav` (Versión TikTok `9:16` Narrada):** Locución dinámica en español estilo creador de TikTok + **`MONTAGEM ALQUIMIA`** con *ducking* automático + todos los SFX y el audio real del sticker sin superposición.
 
 ---
 
 ## Cómo renderizar (1 clic en Windows)
 
-Abre **`HACER_VIDEO_STICKERAUDIO.bat`** y elige la calidad:
+Abre **`HACER_VIDEO_STICKERAUDIO.bat`** y elige el formato/calidad:
 
-1. **1080p 60 fps** *(recomendado — codificación por hardware NVIDIA NVENC)*
-2. **1080p 60 fps Ultra** *(16 muestras de motion-blur por frame)*
-3. **4K 60 fps** *(3840×2160)*
-4. **Vista previa 540p** *(revisión rápida)*
+1. **1080p 60 fps Horizontal (`1920×1080`, `16:9`)** *(recomendado — sin voz)*
+2. **TikTok 1080×1920 60 fps Vertical (`9:16` + Voz narrada)** *(nativo para TikTok / Reels / Shorts)*
+3. **1080p 60 fps Ultra (`16:9`)** *(16 muestras de motion-blur por frame)*
+4. **4K 60 fps Horizontal (`3840×2160`)** *(máxima nitidez)*
+5. **Vista previa 540p** *(revisión rápida)*
 
 ### Comandos manuales (CLI)
 
@@ -39,5 +42,12 @@ Abre **`HACER_VIDEO_STICKERAUDIO.bat`** y elige la calidad:
 cd proyecto
 npm install
 node audio.js
-node render.js ../videos/stickeraudio_promo_1080p.mp4 --gpu --scale 1 --sub 8 --workers 4
+
+# Versión Normal Horizontal (1920x1080 60 fps)
+node render.js ../temp/sin_audio_h.mp4 --fmt h --gpu --scale 1 --sub 8 --workers 4
+ffmpeg -y -i ../temp/sin_audio_h.mp4 -i stems/mix.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_promo_1080p.mp4
+
+# Versión TikTok Vertical Narrada (1080x1920 60 fps)
+node render.js ../temp/sin_audio_v.mp4 --fmt v --gpu --scale 1 --sub 8 --workers 4
+ffmpeg -y -i ../temp/sin_audio_v.mp4 -i stems/mix_tiktok.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_tiktok_1080x1920.mp4
 ```

@@ -10,7 +10,8 @@ import {
 import { drawMasterOverlay, setOverlayAssets } from './scenes_2d.js';
 
 const Q = new URLSearchParams(location.search);
-const W = 1920, H = 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
+const VERT = Q.get('fmt') === 'v';
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
 const RW = Math.round(W * PX), RH = Math.round(H * PX);
 THREE.ColorManagement.enabled = false;
 
@@ -123,8 +124,8 @@ const bgWordDef = {
     paint(cur[1], p, (1 - p) * 110);
   },
 };
-const wordP = new Panel(bgWordDef, { pos: [0, 1.3, -22], margin: 0, dyn: [0, DUR], vis: [0, DUR] });
-wordP.group.scale.setScalar(1.72);
+const wordP = new Panel(bgWordDef, { pos: [0, VERT ? 1.8 : 1.3, -22], margin: 0, dyn: [0, DUR], vis: [0, DUR] });
+wordP.group.scale.setScalar(VERT ? 0.88 : 1.72);
 
 // Act 2: 3D Titanium iPhone + 6 Orbiting Glass Badges
 const phoneP = new Panel(IPHONE_DEF, { pos: [0, -1.2, 0], dyn: [4.55, 9.25], vis: [4.55, 9.25], margin: 50 });
@@ -229,7 +230,30 @@ const KW = (t, [lx, ly, lz], dist, yaw = 0, pitch = 2, ap = 5.5, fov = 30) => {
   };
 };
 
-const KEYS = [
+const KEYS = VERT ? [
+  // Vertical 9:16 (1080x1920) Native Camera Choreography
+  KW(0.00,  [0, 0, 0],     34,   0,  1, 3.0),
+  KW(4.50,  [0, 0, 0],     30,  -3,  2, 3.5),
+  // Act 2: Hero 3D iPhone + 6 Vertically-Framed Badges
+  KW(4.95,  [0, -0.8, 0],  28.5, -5,  2, 7.5),
+  KW(6.80,  [0, -0.8, 0],  27.2,  5, -1, 8.0),
+  KW(9.05,  [0, -0.7, 0],  28.2,  2,  2, 6.5),
+  // Act 3: /setuppanel bar -> 3D Discord Window + Vertically-Stacked 4K QR & Pairing Code
+  KW(9.40,  [0, 0.2, 1.5], 34.5, -4,  2, 4.5, 33),
+  KW(10.20, [0, 0.2, 1.5], 33.0,  3,  2, 4.5, 33),
+  KW(10.95, [1.5, 0.1, 0], 34.5,  6,  3, 5.5, 34),
+  KW(12.40, [1.6, -0.4, 0],32.5, -4,  2, 5.5, 34),
+  KW(13.55, [0, 0.1, 2.5], 28.5, -3,  2, 6.5, 32),
+  KW(14.85, [0, 0.0, 2.5], 28.0,  3,  2, 6.5, 32),
+  KW(15.85, [0, 0, 0],     31.0,  0,  2, 5.0, 32),
+  // Act 4–10: Studio backdrop
+  KW(16.50, [0, 0, 0],     30.0, -2,  1, 3.5),
+  KW(27.80, [0, 0, 0],     30.0,  2,  1, 3.5),
+  KW(36.50, [0, 0, 0],     30.0, -2,  1, 3.5),
+  KW(39.30, [0, 0, 0],     31.0,  2,  1, 3.5),
+  KW(40.00, [0, 0, 0],     32.0,  0,  2, 3.5),
+  KW(DUR,   [0, 0, 0],     36.0,  0,  2, 3.0),
+] : [
   // Act 1: Hook
   KW(0.00,  [0, 0, 0],     34,   0,  1, 3.0),
   KW(4.50,  [0, 0, 0],     30,  -3,  2, 3.5),
@@ -307,20 +331,29 @@ function animate(t) {
   const phIn = E.outBack(prog(t, 4.65, 5.45), 1.25);
   const phOut = E.inOut(prog(t, 8.75, 9.20));
   phoneP.opacity = clamp(phIn * 1.4) * (1 - phOut);
-  phoneP.group.scale.setScalar(0.84);
-  phoneP.group.position.set(0, lerp(-8.5, -2.05, phIn) + phOut * 2.5, (1 - phIn) * -3);
+  phoneP.group.scale.setScalar(VERT ? 0.69 : 0.84);
+  phoneP.group.position.set(0, lerp(-8.5, VERT ? -0.88 : -2.05, phIn) + phOut * 2.5, (1 - phIn) * -3);
   phoneP.group.rotation.set((1 - phIn) * 0.22 - 0.03, Math.sin(t * 0.85) * 0.14, Math.cos(t * 0.6) * 0.02);
 
+  const VERT_BADGE_POS = [
+    [-1.85,  3.12, 1.2],
+    [ 1.85,  3.12, 1.1],
+    [-1.85, -4.82, 1.4],
+    [ 1.85, -4.82, 1.3],
+    [-1.85, -6.18, 0.9],
+    [ 1.85, -6.18, 0.9],
+  ];
   badgePanels.forEach((bp, i) => {
     const bi = E.outBack(prog(t, 5.05 + i * 0.09, 5.65 + i * 0.09), 1.45);
     bp.opacity = clamp(bi * 1.4) * (1 - phOut);
-    const [bx, by, bz] = bp.meta.pos;
+    const [bx, by, bz] = VERT ? VERT_BADGE_POS[i] : bp.meta.pos;
     bp.group.position.set(
-      lerp(0, bx, bi) + Math.sin(t * 1.3 + i * 1.7) * 0.18,
-      lerp(-1.5, by, bi) + Math.cos(t * 1.5 + i * 1.1) * 0.22,
+      lerp(0, bx, bi) + Math.sin(t * 1.3 + i * 1.7) * 0.14,
+      lerp(-1.5, by, bi) + Math.cos(t * 1.5 + i * 1.1) * 0.16,
       lerp(-1.0, bz, bi)
     );
-    bp.group.scale.setScalar(0.65 + 0.35 * bi);
+    const bScale = VERT ? 0.74 : 1.0;
+    bp.group.scale.setScalar((0.65 + 0.35 * bi) * bScale);
   });
 
   // Act 3 Intro: Macro /setuppanel slash bar
@@ -346,17 +379,29 @@ function animate(t) {
   // Act 3: 3D Pop-out 4K QR & Pairing Code containers lifting out of Discord window!
   {
     const uQr = E.outBack(prog(t, 12.72, 13.22), 1.38) * (1 - E.inOut(prog(t, 15.48, 15.90)));
-    const baseQr = discordP.local(510, 490, 0.04 + 2.15 * uQr);
-    liftQrP.group.position.set(baseQr.x - 1.55 * uQr, baseQr.y + 0.15 * uQr, baseQr.z);
-    liftQrP.group.rotation.set(-0.04 * uQr, 0.12 * uQr + Math.sin(t * 1.1) * 0.03, 0);
-    liftQrP.group.scale.setScalar(0.85 + 0.18 * uQr);
+    if (VERT) {
+      liftQrP.group.position.set(-0.08 * uQr, lerp(0.5, 2.65, uQr), lerp(0.2, 4.6, uQr));
+      liftQrP.group.rotation.set(-0.03 * uQr, 0.06 * uQr + Math.sin(t * 1.1) * 0.02, 0);
+      liftQrP.group.scale.setScalar(0.75 + 0.17 * uQr);
+    } else {
+      const baseQr = discordP.local(510, 490, 0.04 + 2.15 * uQr);
+      liftQrP.group.position.set(baseQr.x - 1.55 * uQr, baseQr.y + 0.15 * uQr, baseQr.z);
+      liftQrP.group.rotation.set(-0.04 * uQr, 0.12 * uQr + Math.sin(t * 1.1) * 0.03, 0);
+      liftQrP.group.scale.setScalar(0.85 + 0.18 * uQr);
+    }
     liftQrP.opacity = clamp(uQr * 2.5) * (1 - d1Out);
 
     const uPr = E.outBack(prog(t, 13.82, 14.32), 1.38) * (1 - E.inOut(prog(t, 15.48, 15.90)));
-    const basePr = discordP.local(1040, 510, 0.04 + 2.35 * uPr);
-    liftPairP.group.position.set(basePr.x + 1.15 * uPr, basePr.y - 0.1 * uPr, basePr.z);
-    liftPairP.group.rotation.set(-0.03 * uPr, -0.13 * uPr + Math.cos(t * 1.2) * 0.03, 0);
-    liftPairP.group.scale.setScalar(0.85 + 0.18 * uPr);
+    if (VERT) {
+      liftPairP.group.position.set(0.08 * uPr, lerp(-0.5, -2.35, uPr), lerp(0.2, 4.8, uPr));
+      liftPairP.group.rotation.set(-0.02 * uPr, -0.06 * uPr + Math.cos(t * 1.2) * 0.02, 0);
+      liftPairP.group.scale.setScalar(0.75 + 0.17 * uPr);
+    } else {
+      const basePr = discordP.local(1040, 510, 0.04 + 2.35 * uPr);
+      liftPairP.group.position.set(basePr.x + 1.15 * uPr, basePr.y - 0.1 * uPr, basePr.z);
+      liftPairP.group.rotation.set(-0.03 * uPr, -0.13 * uPr + Math.cos(t * 1.2) * 0.03, 0);
+      liftPairP.group.scale.setScalar(0.85 + 0.18 * uPr);
+    }
     liftPairP.opacity = clamp(uPr * 2.5) * (1 - d1Out);
   }
 
@@ -388,7 +433,7 @@ function drawOverlay(t) {
   octx.save();
   const k = kick(t) * 6.5;
   if (k > 0.05) octx.translate(Math.sin(t * 92) * k, Math.cos(t * 78) * k * 0.7);
-  drawMasterOverlay(octx, t);
+  drawMasterOverlay(octx, t, VERT);
   octx.restore();
   ovTex.needsUpdate = true;
 }
