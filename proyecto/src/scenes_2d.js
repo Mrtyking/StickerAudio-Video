@@ -1,6 +1,6 @@
 // High-precision 2D Kinetic & Apple-Keynote Monochrome Scenes (1920×1080 logical space).
 // Zero fake brand logo; authentic WhatsApp iOS Sound-Sticker UI with real 10s video & audio activation.
-import { TL, ROULETTE_STEPS, WHEEL_ITEMS, darkAt } from './timeline.js';
+import { TL, ROULETTE_STEPS, ROULETTE_STEPS_USER, WHEEL_ITEMS, WHEEL_ITEMS_USER, darkAt } from './timeline.js';
 import {
   E, clamp, lerp, prog, rr, mixHex, mixRGBA,
   sora, mono, txt, fitTxt, spaced, typed,
@@ -261,7 +261,7 @@ const COLLAGE_CARDS = [
   { x:1450, y: 822, w: 360, h: 196, title: 'Fútbol & Reels',  tag: 'Sin borrar video', dark: false, icon: 'zap' },
 ];
 
-function drawAct4Ready(ctx, t) {
+function drawAct4Ready(ctx, t, userMode = false) {
   const R = TL.ready;
   if (t < R.in - 0.05 || t > 20.68) return;
   const out = E.inOut(prog(t, 20.22, 20.62));
@@ -319,18 +319,18 @@ function drawAct4Ready(ctx, t) {
         ctx.fill();
       }
 
+      const tagLbl = (userMode && i === 0) ? 'Sin marca de agua' : c.tag;
       fitTxt(ctx, c.title, -c.w / 2 + 26, c.h / 2 - 56, c.w - 52, 22, c.dark ? '#FFFFFF' : '#111113', 800, 'left', 'SORA');
-      rr(ctx, -c.w / 2 + 24, c.h / 2 - 36, 152, 24, 12);
+      rr(ctx, -c.w / 2 + 24, c.h / 2 - 36, 162, 24, 12);
       ctx.fillStyle = c.dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)';
       ctx.fill();
-      txt(ctx, c.tag, -c.w / 2 + 100, c.h / 2 - 24, 12, c.dark ? '#D4D4D8' : '#52525B', 700, 'center', 'JBM');
+      txt(ctx, tagLbl, -c.w / 2 + 105, c.h / 2 - 24, 12, c.dark ? '#D4D4D8' : '#52525B', 700, 'center', 'JBM');
       ctx.restore();
     });
   }
 
   if (morph < 0.98) {
     const bp = E.outBack(prog(t, R.barIn, R.barIn + 0.45), 1.3);
-    const str = typed('/ready', t, R.type[0], R.type[1]);
     const sendPrs = t >= R.sendClick && t < R.sendClick + 0.24 ? Math.sin(prog(t, R.sendClick, R.sendClick + 0.24) * Math.PI) : 0;
 
     ctx.save();
@@ -339,47 +339,82 @@ function drawAct4Ready(ctx, t) {
     const bsc = (0.88 + 0.12 * bp) * (1 - 0.18 * morph);
     ctx.scale(bsc, bsc);
 
-    txt(ctx, 'DENTRO DE CUALQUIER GRUPO DE WHATSAPP', 0, -96, 15, '#6E6E73', 800, 'center', 'JBM');
+    if (userMode) {
+      txt(ctx, 'CERO COMANDOS  •  SIN CONFIGURAR NADA', 0, -96, 15, '#6E6E73', 800, 'center', 'JBM');
 
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
-    ctx.shadowBlur = 48;
-    ctx.shadowOffsetY = 18;
-    rr(ctx, -370, -54, 740, 108, 54);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
-    rr(ctx, -370, -54, 740, 108, 54);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    ICON(ctx, 'whatsapp', -326, -20, 40, '#111113');
-    mono(ctx, 44, 800);
-    ctx.fillStyle = '#111113';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const tw = str ? ctx.measureText(str).width : 0;
-    if (str) ctx.fillText(str, -262, 0);
-    else txt(ctx, 'Escribe un comando...', -262, 0, 28, '#86868B', 500);
-
-    if (t < R.sendClick + 0.05) {
-      ctx.fillStyle = '#111113';
-      rr(ctx, -256 + tw, -24, 4, 48, 2);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 18;
+      rr(ctx, -390, -56, 780, 112, 56);
+      ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-    }
+      ctx.restore();
+      rr(ctx, -390, -56, 780, 112, 56);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
-    ctx.save();
-    ctx.translate(312, 0);
-    ctx.scale(1 - 0.12 * sendPrs, 1 - 0.12 * sendPrs);
-    ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2);
-    ctx.fillStyle = '#111113';
-    ctx.fill();
-    ICON(ctx, 'send', -14, -13, 28, '#FFFFFF', 2.5);
-    ctx.restore();
+      drawMinimalBadge(ctx, -326, 0, 64, 'whatsapp', true);
+      txt(ctx, 'Vault Clips  •  Grupo Abierto', -276, -13, 24, '#111113', 800, 'left', 'SORA');
+      txt(ctx, 'Solo entra al grupo y envía tus links o videos', -276, 18, 16.5, '#6E6E73', 600, 'left', 'MAN');
 
-    if (t >= 16.2 && t <= 17.25) {
-      drawCursor(ctx, lerp(180, 316, E.inOut(prog(t, 16.55, 16.95))), lerp(58, 8, E.inOut(prog(t, 16.55, 16.95))), sendPrs, 1.1);
+      ctx.save();
+      ctx.translate(278, 0);
+      ctx.scale(1 - 0.08 * sendPrs, 1 - 0.08 * sendPrs);
+      rr(ctx, -96, -34, 192, 68, 34);
+      ctx.fillStyle = '#111113';
+      ctx.fill();
+      txt(ctx, 'Entrar  →', 0, 0, 19, '#FFFFFF', 700, 'center', 'SORA');
+      ctx.restore();
+
+      if (t >= 16.2 && t <= 17.25) {
+        drawCursor(ctx, lerp(160, 286, E.inOut(prog(t, 16.50, 16.95))), lerp(64, 10, E.inOut(prog(t, 16.50, 16.95))), sendPrs, 1.15);
+      }
+    } else {
+      const str = typed('/ready', t, R.type[0], R.type[1]);
+      txt(ctx, 'DENTRO DE CUALQUIER GRUPO DE WHATSAPP', 0, -96, 15, '#6E6E73', 800, 'center', 'JBM');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 18;
+      rr(ctx, -370, -54, 740, 108, 54);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, -370, -54, 740, 108, 54);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ICON(ctx, 'whatsapp', -326, -20, 40, '#111113');
+      mono(ctx, 44, 800);
+      ctx.fillStyle = '#111113';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const tw = str ? ctx.measureText(str).width : 0;
+      if (str) ctx.fillText(str, -262, 0);
+      else txt(ctx, 'Escribe un comando...', -262, 0, 28, '#86868B', 500);
+
+      if (t < R.sendClick + 0.05) {
+        ctx.fillStyle = '#111113';
+        rr(ctx, -256 + tw, -24, 4, 48, 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(312, 0);
+      ctx.scale(1 - 0.12 * sendPrs, 1 - 0.12 * sendPrs);
+      ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2);
+      ctx.fillStyle = '#111113';
+      ctx.fill();
+      ICON(ctx, 'send', -14, -13, 28, '#FFFFFF', 2.5);
+      ctx.restore();
+
+      if (t >= 16.2 && t <= 17.25) {
+        drawCursor(ctx, lerp(180, 316, E.inOut(prog(t, 16.55, 16.95))), lerp(58, 8, E.inOut(prog(t, 16.55, 16.95))), sendPrs, 1.1);
+      }
     }
     ctx.restore();
   }
@@ -387,50 +422,90 @@ function drawAct4Ready(ctx, t) {
   if (morph > 0.02) {
     ctx.save();
     ctx.globalAlpha *= clamp(morph * 1.4);
-    ctx.translate(960, 465 - out * 24);
+    ctx.translate(960, (userMode ? 452 : 465) - out * 24);
     const tsc = lerp(0.82, 1, E.outBack(morph, 1.3));
     ctx.scale(tsc, tsc);
 
-    sora(ctx, 74, 800);
-    const labelW = ctx.measureText('Auto-Sticker').width;
-    const swW = 166, swH = 92, gap = 30;
-    const totalW = labelW + gap + swW;
-    const startX = -totalW / 2;
+    if (userMode) {
+      const kOn = clamp(flip);
+      txt(ctx, 'Solo entra y envía.', 0, -28, 72, '#111113', 800, 'center', 'SORA');
 
-    ctx.fillStyle = '#111113';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Auto-Sticker', startX, 0);
+      // Dual clean capability pills: [Link de TikTok / IG] + [Video Directo]
+      const pills = [
+        ['tiktok', 'Link de TikTok o IG', -192],
+        ['video',  'Video de tu Galería',  192],
+      ];
+      pills.forEach(([ic, lbl, px]) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.12)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        rr(ctx, px - 176, 36, 352, 66, 33);
+        ctx.fillStyle = px < 0 ? '#111113' : '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+        rr(ctx, px - 176, 36, 352, 66, 33);
+        ctx.strokeStyle = px < 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ICON(ctx, ic, px - 144, 57, 24, px < 0 ? '#FFFFFF' : '#111113', 2.2);
+        txt(ctx, lbl, px - 106, 69, 19, px < 0 ? '#FFFFFF' : '#111113', 700, 'left', 'SORA');
+        if (kOn > 0.35) {
+          ctx.beginPath();
+          ctx.arc(px + 144, 69, 16, 0, Math.PI * 2);
+          ctx.fillStyle = px < 0 ? '#FFFFFF' : '#111113';
+          ctx.fill();
+          ICON(ctx, 'check', px + 135, 60, 18, px < 0 ? '#111113' : '#FFFFFF', 2.8);
+        }
+      });
 
-    const sx = startX + labelW + gap, sy = -swH / 2;
-    const kOn = clamp(flip);
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 10;
-    rr(ctx, sx, sy, swW, swH, swH / 2);
-    ctx.fillStyle = mixHex('#D4D4D8', '#111113', kOn);
-    ctx.fill();
-    ctx.restore();
+      if (t >= R.headlineIn) {
+        const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
+        ctx.globalAlpha *= hp;
+        txt(ctx, 'Sin comandos: saca el video limpio sin marca de agua y lo convierte en sticker.', 0, 142 + (1 - hp) * 16, 20.5, '#52525B', 600, 'center', 'MAN');
+      }
+    } else {
+      sora(ctx, 74, 800);
+      const labelW = ctx.measureText('Auto-Sticker').width;
+      const swW = 166, swH = 92, gap = 30;
+      const totalW = labelW + gap + swW;
+      const startX = -totalW / 2;
 
-    const knobR = (swH - 14) / 2;
-    const knobX = lerp(sx + 7 + knobR, sx + swW - 7 - knobR, clamp(flip, 0, 1.06));
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.28)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 4;
-    ctx.beginPath();
-    ctx.arc(knobX, 0, knobR, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
-    if (kOn > 0.5) ICON(ctx, 'check', knobX - 13, -13, 26, '#111113', 3);
+      ctx.fillStyle = '#111113';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Auto-Sticker', startX, 0);
 
-    if (t >= R.headlineIn) {
-      const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
-      ctx.globalAlpha *= hp;
-      txt(ctx, 'Un solo /ready como admin.', 0, 92 + (1 - hp) * 16, 32, '#111113', 800, 'center', 'SORA');
-      txt(ctx, 'Manda cualquier video: el bot recorta los primeros 10s con audio en automático.', 0, 136 + (1 - hp) * 16, 19.5, '#6E6E73', 600, 'center', 'MAN');
+      const sx = startX + labelW + gap, sy = -swH / 2;
+      const kOn = clamp(flip);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, sx, sy, swW, swH, swH / 2);
+      ctx.fillStyle = mixHex('#D4D4D8', '#111113', kOn);
+      ctx.fill();
+      ctx.restore();
+
+      const knobR = (swH - 14) / 2;
+      const knobX = lerp(sx + 7 + knobR, sx + swW - 7 - knobR, clamp(flip, 0, 1.06));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.beginPath();
+      ctx.arc(knobX, 0, knobR, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+      if (kOn > 0.5) ICON(ctx, 'check', knobX - 13, -13, 26, '#111113', 3);
+
+      if (t >= R.headlineIn) {
+        const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
+        ctx.globalAlpha *= hp;
+        txt(ctx, 'Un solo /ready como admin.', 0, 92 + (1 - hp) * 16, 32, '#111113', 800, 'center', 'SORA');
+        txt(ctx, 'Manda cualquier video: el bot recorta los primeros 10s con audio en automático.', 0, 136 + (1 - hp) * 16, 19.5, '#6E6E73', 600, 'center', 'MAN');
+      }
     }
 
     ctx.restore();
@@ -442,7 +517,7 @@ function drawAct4Ready(ctx, t) {
 // ============================================================================
 // ACT 5 (20.60s – 28.00s): REAL iOS WHATSAPP CHAT + 0:28 SHHH VIDEO -> 10s STICKER + CLICK 🔇→🔊
 // ============================================================================
-function drawAct5Convert(ctx, t) {
+function drawAct5Convert(ctx, t, userMode = false) {
   const CV = TL.convert;
   if (t < CV.in - 0.05 || t > 28.05) return;
   const inn = E.outExpo(prog(t, CV.in, CV.in + 0.5));
@@ -453,9 +528,10 @@ function drawAct5Convert(ctx, t) {
   ctx.save();
   ctx.globalAlpha = al;
 
+  const steps = userMode ? ROULETTE_STEPS_USER : ROULETTE_STEPS;
   let activeFloat = 0;
-  for (let i = 1; i < ROULETTE_STEPS.length; i++) {
-    activeFloat += E.inOut(prog(t, ROULETTE_STEPS[i].t - 0.12, ROULETTE_STEPS[i].t + 0.24));
+  for (let i = 1; i < steps.length; i++) {
+    activeFloat += E.inOut(prog(t, steps[i].t - 0.12, steps[i].t + 0.24));
   }
 
   // ---- LEFT SIDE: Monochrome Apple Kinetic Selector ----
@@ -474,7 +550,7 @@ function drawAct5Convert(ctx, t) {
   ctx.fill();
   ctx.restore();
 
-  ROULETTE_STEPS.forEach((st, idx) => {
+  steps.forEach((st, idx) => {
     const dist = Math.abs(activeFloat - idx);
     const focus = clamp(1 - dist);
     const ry = baseY + idx * rowGap;
@@ -815,7 +891,7 @@ function drawAct6DayNight(ctx, t) {
 // ============================================================================
 // ACT 7 (31.40s – 34.60s): MONOCHROME KINETIC CAPABILITY WHEEL
 // ============================================================================
-function drawAct7Wheel(ctx, t) {
+function drawAct7Wheel(ctx, t, userMode = false) {
   const W = TL.wheel;
   if (t < W.in - 0.05 || t > 34.65) return;
   const inn = E.outQuint(prog(t, W.in, W.in + 0.35));
@@ -844,8 +920,9 @@ function drawAct7Wheel(ctx, t) {
   ctx.fillStyle = '#111113';
   ctx.fill();
 
-  for (let idx = -2; idx < WHEEL_ITEMS.length + 2; idx++) {
-    const label = WHEEL_ITEMS[((idx % WHEEL_ITEMS.length) + WHEEL_ITEMS.length) % WHEEL_ITEMS.length];
+  const items = userMode ? WHEEL_ITEMS_USER : WHEEL_ITEMS;
+  for (let idx = -2; idx < items.length + 2; idx++) {
+    const label = items[((idx % items.length) + items.length) % items.length];
     const rel = idx - pos;
     if (Math.abs(rel) > 2.65) continue;
     const focus = Math.pow(clamp(1 - Math.abs(rel)), 1.35);
@@ -1292,7 +1369,7 @@ function drawAct9Specs(ctx, t) {
 // ============================================================================
 // ACT 10 (42.60s – 48.00s): CLEAN LOGO-FREE APPLE × NEXOAUTH2 END CARD
 // ============================================================================
-function drawAct10CTA(ctx, t) {
+function drawAct10CTA(ctx, t, userMode = false) {
   const CT = TL.cta;
   if (t < CT.in - 0.1) return;
 
@@ -1346,31 +1423,62 @@ function drawAct10CTA(ctx, t) {
     ctx.scale(bp, bp);
     ctx.translate(-960, -662);
 
-    const bw = 420, bh = 72, bx = 960 - bw / 2, by = 626;
-    ctx.save();
-    ctx.translate(960, by + bh / 2);
-    ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
-    ctx.translate(-960, -(by + bh / 2));
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 8;
-    rr(ctx, bx, by, bw, bh, 20);
-    ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
-    ctx.fill();
-    ctx.restore();
-    rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 19.2);
-    ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ICON(ctx, 'discord', bx + 48, by + 22, 28, '#F5F5F7');
-    txt(ctx, 'discord.gg/nexoauth2', bx + 92, by + 36, 21, '#F5F5F7', 700, 'left', 'SORA');
-    ICON(ctx, 'arrow', bx + bw - 50, by + 24, 23, '#D4D4D8', 2.4);
-    ctx.restore();
+    if (userMode) {
+      const bw = 560, bh = 88, bx = 960 - bw / 2, by = 618;
+      ctx.save();
+      ctx.translate(960, by + bh / 2);
+      ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
+      ctx.translate(-960, -(by + bh / 2));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, bx, by, bw, bh, 24);
+      ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 23.2);
+      ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
-    if (t >= 45.15 && t <= 46.55) {
-      const mv = E.outQuint(prog(t, 45.15, 45.68));
-      drawCursor(ctx, lerp(1080, bx + bw * 0.62, mv), lerp(790, by + bh * 0.62, mv), prs, 1.15);
+      drawMinimalBadge(ctx, bx + 52, by + bh / 2, 52, 'whatsapp', true);
+      txt(ctx, 'Entra al Grupo de WhatsApp', bx + 94, by + 31, 21, '#F5F5F7', 700, 'left', 'SORA');
+      txt(ctx, 'chat.whatsapp.com/LXy0cShlRtTEFDzZQolIcg', bx + 94, by + 59, 13.5, '#A1A1AA', 600, 'left', 'JBM');
+      ICON(ctx, 'arrow', bx + bw - 50, by + bh / 2 - 12, 24, '#E4E4E7', 2.4);
+      ctx.restore();
+
+      if (t >= 45.15 && t <= 46.55) {
+        const mv = E.outQuint(prog(t, 45.15, 45.68));
+        drawCursor(ctx, lerp(1120, bx + bw * 0.62, mv), lerp(800, by + bh * 0.62, mv), prs, 1.15);
+      }
+    } else {
+      const bw = 420, bh = 72, bx = 960 - bw / 2, by = 626;
+      ctx.save();
+      ctx.translate(960, by + bh / 2);
+      ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
+      ctx.translate(-960, -(by + bh / 2));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 8;
+      rr(ctx, bx, by, bw, bh, 20);
+      ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 19.2);
+      ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ICON(ctx, 'discord', bx + 48, by + 22, 28, '#F5F5F7');
+      txt(ctx, 'discord.gg/nexoauth2', bx + 92, by + 36, 21, '#F5F5F7', 700, 'left', 'SORA');
+      ICON(ctx, 'arrow', bx + bw - 50, by + 24, 23, '#D4D4D8', 2.4);
+      ctx.restore();
+
+      if (t >= 45.15 && t <= 46.55) {
+        const mv = E.outQuint(prog(t, 45.15, 45.68));
+        drawCursor(ctx, lerp(1080, bx + bw * 0.62, mv), lerp(790, by + bh * 0.62, mv), prs, 1.15);
+      }
     }
 
     ctx.restore();
@@ -1382,17 +1490,22 @@ function drawAct10CTA(ctx, t) {
     ctx.globalAlpha = fp;
     ctx.translate(0, (1 - fp) * 14);
 
-    if (ASSETS.nexoLogo) {
-      ctx.save();
-      ctx.filter = 'saturate(0)';
-      const nh = 34, nw = nh * (ASSETS.nexoLogo.width / ASSETS.nexoLogo.height);
-      ctx.drawImage(ASSETS.nexoLogo, 960 - 134, 780 - nh / 2, nw, nh);
-      ctx.restore();
+    if (userMode) {
+      txt(ctx, 'Enlace directo en el perfil / descripción', 960, 774, 19.5, '#E4E4E7', 700, 'center', 'MAN');
+      txt(ctx, 'Links de TikTok & IG sin marca  •  Videos a Sticker con Sonido  •  Gratis en el grupo', 960, 816, 17, '#8E8E93', 500, 'center', 'MAN');
+    } else {
+      if (ASSETS.nexoLogo) {
+        ctx.save();
+        ctx.filter = 'saturate(0)';
+        const nh = 34, nw = nh * (ASSETS.nexoLogo.width / ASSETS.nexoLogo.height);
+        ctx.drawImage(ASSETS.nexoLogo, 960 - 134, 780 - nh / 2, nw, nh);
+        ctx.restore();
+      }
+      mono(ctx, 22, 800);
+      ctx.fillStyle = '#F5F5F7';
+      spaced(ctx, 'nexoauth2.com', 960 + 18, 780, 2.5, 'center');
+      txt(ctx, 'Primeros 10s con audio  •  WhatsApp & Discord Sync  •  by NexOAuth2', 960, 832, 17.5, '#8E8E93', 600, 'center', 'MAN');
     }
-    mono(ctx, 22, 800);
-    ctx.fillStyle = '#F5F5F7';
-    spaced(ctx, 'nexoauth2.com', 960 + 18, 780, 2.5, 'center');
-    txt(ctx, 'Primeros 10s con audio  •  WhatsApp & Discord Sync  •  by NexOAuth2', 960, 832, 17.5, '#8E8E93', 600, 'center', 'MAN');
     ctx.restore();
   }
 
@@ -1594,7 +1707,7 @@ function drawVertAct2OrbitOverlay(ctx, t) {
   ctx.restore();
 }
 
-function drawVertAct4Ready(ctx, t) {
+function drawVertAct4Ready(ctx, t, userMode = false) {
   const R = TL.ready;
   if (t < R.in - 0.05 || t > 20.68) return;
   const out = E.inOut(prog(t, 20.22, 20.62));
@@ -1652,18 +1765,18 @@ function drawVertAct4Ready(ctx, t) {
         ctx.fill();
       }
 
+      const tagLbl = (userMode && i === 0) ? 'Sin marca de agua' : c.tag;
       fitTxt(ctx, c.title, -c.w / 2 + 26, c.h / 2 - 58, c.w - 52, 23, c.dark ? '#FFFFFF' : '#111113', 800, 'left', 'SORA');
-      rr(ctx, -c.w / 2 + 24, c.h / 2 - 36, 162, 24, 12);
+      rr(ctx, -c.w / 2 + 24, c.h / 2 - 36, 168, 24, 12);
       ctx.fillStyle = c.dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)';
       ctx.fill();
-      txt(ctx, c.tag, -c.w / 2 + 105, c.h / 2 - 24, 12, c.dark ? '#D4D4D8' : '#52525B', 700, 'center', 'JBM');
+      txt(ctx, tagLbl, -c.w / 2 + 108, c.h / 2 - 24, 12, c.dark ? '#D4D4D8' : '#52525B', 700, 'center', 'JBM');
       ctx.restore();
     });
   }
 
   if (morph < 0.98) {
     const bp = E.outBack(prog(t, R.barIn, R.barIn + 0.45), 1.3);
-    const str = typed('/ready', t, R.type[0], R.type[1]);
     const sendPrs = t >= R.sendClick && t < R.sendClick + 0.24 ? Math.sin(prog(t, R.sendClick, R.sendClick + 0.24) * Math.PI) : 0;
 
     ctx.save();
@@ -1672,47 +1785,82 @@ function drawVertAct4Ready(ctx, t) {
     const bsc = (0.88 + 0.12 * bp) * (1 - 0.18 * morph);
     ctx.scale(bsc, bsc);
 
-    txt(ctx, 'DENTRO DE CUALQUIER GRUPO DE WHATSAPP', 0, -98, 15.5, '#6E6E73', 800, 'center', 'JBM');
+    if (userMode) {
+      txt(ctx, 'CERO COMANDOS  •  SIN CONFIGURAR NADA', 0, -98, 15.5, '#6E6E73', 800, 'center', 'JBM');
 
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
-    ctx.shadowBlur = 48;
-    ctx.shadowOffsetY = 18;
-    rr(ctx, -430, -56, 860, 112, 56);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
-    rr(ctx, -430, -56, 860, 112, 56);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    ICON(ctx, 'whatsapp', -382, -20, 40, '#111113');
-    mono(ctx, 44, 800);
-    ctx.fillStyle = '#111113';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const tw = str ? ctx.measureText(str).width : 0;
-    if (str) ctx.fillText(str, -316, 0);
-    else txt(ctx, 'Escribe un comando...', -316, 0, 28, '#86868B', 500);
-
-    if (t < R.sendClick + 0.05) {
-      ctx.fillStyle = '#111113';
-      rr(ctx, -310 + tw, -24, 4, 48, 2);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 18;
+      rr(ctx, -440, -58, 880, 116, 58);
+      ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-    }
+      ctx.restore();
+      rr(ctx, -440, -58, 880, 116, 58);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
-    ctx.save();
-    ctx.translate(370, 0);
-    ctx.scale(1 - 0.12 * sendPrs, 1 - 0.12 * sendPrs);
-    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2);
-    ctx.fillStyle = '#111113';
-    ctx.fill();
-    ICON(ctx, 'send', -14, -13, 28, '#FFFFFF', 2.5);
-    ctx.restore();
+      drawMinimalBadge(ctx, -374, 0, 66, 'whatsapp', true);
+      txt(ctx, 'Vault Clips', -322, -14, 25, '#111113', 800, 'left', 'SORA');
+      txt(ctx, 'Entra al grupo y envía tus links o videos', -322, 18, 17, '#6E6E73', 600, 'left', 'MAN');
 
-    if (t >= 16.2 && t <= 17.25) {
-      drawCursor(ctx, lerp(210, 374, E.inOut(prog(t, 16.55, 16.95))), lerp(64, 8, E.inOut(prog(t, 16.55, 16.95))), sendPrs, 1.15);
+      ctx.save();
+      ctx.translate(324, 0);
+      ctx.scale(1 - 0.08 * sendPrs, 1 - 0.08 * sendPrs);
+      rr(ctx, -98, -36, 196, 72, 36);
+      ctx.fillStyle = '#111113';
+      ctx.fill();
+      txt(ctx, 'Entrar  →', 0, 0, 19.5, '#FFFFFF', 700, 'center', 'SORA');
+      ctx.restore();
+
+      if (t >= 16.2 && t <= 17.25) {
+        drawCursor(ctx, lerp(190, 334, E.inOut(prog(t, 16.50, 16.95))), lerp(66, 10, E.inOut(prog(t, 16.50, 16.95))), sendPrs, 1.18);
+      }
+    } else {
+      const str = typed('/ready', t, R.type[0], R.type[1]);
+      txt(ctx, 'DENTRO DE CUALQUIER GRUPO DE WHATSAPP', 0, -98, 15.5, '#6E6E73', 800, 'center', 'JBM');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 18;
+      rr(ctx, -430, -56, 860, 112, 56);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, -430, -56, 860, 112, 56);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ICON(ctx, 'whatsapp', -382, -20, 40, '#111113');
+      mono(ctx, 44, 800);
+      ctx.fillStyle = '#111113';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const tw = str ? ctx.measureText(str).width : 0;
+      if (str) ctx.fillText(str, -316, 0);
+      else txt(ctx, 'Escribe un comando...', -316, 0, 28, '#86868B', 500);
+
+      if (t < R.sendClick + 0.05) {
+        ctx.fillStyle = '#111113';
+        rr(ctx, -310 + tw, -24, 4, 48, 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(370, 0);
+      ctx.scale(1 - 0.12 * sendPrs, 1 - 0.12 * sendPrs);
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.fillStyle = '#111113';
+      ctx.fill();
+      ICON(ctx, 'send', -14, -13, 28, '#FFFFFF', 2.5);
+      ctx.restore();
+
+      if (t >= 16.2 && t <= 17.25) {
+        drawCursor(ctx, lerp(210, 374, E.inOut(prog(t, 16.55, 16.95))), lerp(64, 8, E.inOut(prog(t, 16.55, 16.95))), sendPrs, 1.15);
+      }
     }
     ctx.restore();
   }
@@ -1720,51 +1868,91 @@ function drawVertAct4Ready(ctx, t) {
   if (morph > 0.02) {
     ctx.save();
     ctx.globalAlpha *= clamp(morph * 1.4);
-    ctx.translate(540, 860 - out * 24);
+    ctx.translate(540, (userMode ? 854 : 860) - out * 24);
     const tsc = lerp(0.82, 1, E.outBack(morph, 1.3));
     ctx.scale(tsc, tsc);
 
-    sora(ctx, 68, 800);
-    const labelW = ctx.measureText('Auto-Sticker').width;
-    const swW = 158, swH = 88, gap = 28;
-    const totalW = labelW + gap + swW;
-    const startX = -totalW / 2;
+    if (userMode) {
+      const kOn = clamp(flip);
+      txt(ctx, 'Solo entra y envía.', 0, -46, 68, '#111113', 800, 'center', 'SORA');
 
-    ctx.fillStyle = '#111113';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Auto-Sticker', startX, 0);
+      const pills = [
+        ['tiktok', 'Link TikTok / IG', -218],
+        ['video',  'Video Directo',     218],
+      ];
+      pills.forEach(([ic, lbl, px]) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.12)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        rr(ctx, px - 204, 18, 408, 72, 36);
+        ctx.fillStyle = px < 0 ? '#111113' : '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+        rr(ctx, px - 204, 18, 408, 72, 36);
+        ctx.strokeStyle = px < 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ICON(ctx, ic, px - 168, 42, 25, px < 0 ? '#FFFFFF' : '#111113', 2.2);
+        txt(ctx, lbl, px - 128, 54, 21, px < 0 ? '#FFFFFF' : '#111113', 700, 'left', 'SORA');
+        if (kOn > 0.35) {
+          ctx.beginPath();
+          ctx.arc(px + 168, 54, 17, 0, Math.PI * 2);
+          ctx.fillStyle = px < 0 ? '#FFFFFF' : '#111113';
+          ctx.fill();
+          ICON(ctx, 'check', px + 159, 45, 18, px < 0 ? '#111113' : '#FFFFFF', 2.8);
+        }
+      });
 
-    const sx = startX + labelW + gap, sy = -swH / 2;
-    const kOn = clamp(flip);
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 10;
-    rr(ctx, sx, sy, swW, swH, swH / 2);
-    ctx.fillStyle = mixHex('#D4D4D8', '#111113', kOn);
-    ctx.fill();
-    ctx.restore();
+      if (t >= R.headlineIn) {
+        const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
+        ctx.globalAlpha *= hp;
+        txt(ctx, 'Manda el link o el video en el grupo:', 0, 134 + (1 - hp) * 16, 22, '#111113', 700, 'center', 'MAN');
+        txt(ctx, 'saca el video limpio sin marca y crea el sticker.', 0, 168 + (1 - hp) * 16, 21, '#6E6E73', 600, 'center', 'MAN');
+      }
+    } else {
+      sora(ctx, 68, 800);
+      const labelW = ctx.measureText('Auto-Sticker').width;
+      const swW = 158, swH = 88, gap = 28;
+      const totalW = labelW + gap + swW;
+      const startX = -totalW / 2;
 
-    const knobR = (swH - 14) / 2;
-    const knobX = lerp(sx + 7 + knobR, sx + swW - 7 - knobR, clamp(flip, 0, 1.06));
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.28)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 4;
-    ctx.beginPath();
-    ctx.arc(knobX, 0, knobR, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
-    if (kOn > 0.5) ICON(ctx, 'check', knobX - 13, -13, 26, '#111113', 3);
+      ctx.fillStyle = '#111113';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Auto-Sticker', startX, 0);
 
-    if (t >= R.headlineIn) {
-      const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
-      ctx.globalAlpha *= hp;
-      txt(ctx, 'Un solo /ready como admin.', 0, 94 + (1 - hp) * 16, 33, '#111113', 800, 'center', 'SORA');
-      txt(ctx, 'Manda cualquier video: toma los primeros 10s', 0, 140 + (1 - hp) * 16, 20.5, '#6E6E73', 600, 'center', 'MAN');
-      txt(ctx, 'con audio de forma 100% automática.', 0, 168 + (1 - hp) * 16, 20.5, '#6E6E73', 600, 'center', 'MAN');
+      const sx = startX + labelW + gap, sy = -swH / 2;
+      const kOn = clamp(flip);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, sx, sy, swW, swH, swH / 2);
+      ctx.fillStyle = mixHex('#D4D4D8', '#111113', kOn);
+      ctx.fill();
+      ctx.restore();
+
+      const knobR = (swH - 14) / 2;
+      const knobX = lerp(sx + 7 + knobR, sx + swW - 7 - knobR, clamp(flip, 0, 1.06));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.beginPath();
+      ctx.arc(knobX, 0, knobR, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+      if (kOn > 0.5) ICON(ctx, 'check', knobX - 13, -13, 26, '#111113', 3);
+
+      if (t >= R.headlineIn) {
+        const hp = E.outQuint(prog(t, R.headlineIn, R.headlineIn + 0.45));
+        ctx.globalAlpha *= hp;
+        txt(ctx, 'Un solo /ready como admin.', 0, 94 + (1 - hp) * 16, 33, '#111113', 800, 'center', 'SORA');
+        txt(ctx, 'Manda cualquier video: toma los primeros 10s', 0, 140 + (1 - hp) * 16, 20.5, '#6E6E73', 600, 'center', 'MAN');
+        txt(ctx, 'con audio de forma 100% automática.', 0, 168 + (1 - hp) * 16, 20.5, '#6E6E73', 600, 'center', 'MAN');
+      }
     }
 
     ctx.restore();
@@ -1773,7 +1961,7 @@ function drawVertAct4Ready(ctx, t) {
   ctx.restore();
 }
 
-function drawVertAct5Convert(ctx, t) {
+function drawVertAct5Convert(ctx, t, userMode = false) {
   const CV = TL.convert;
   if (t < CV.in - 0.05 || t > 28.05) return;
   const inn = E.outExpo(prog(t, CV.in, CV.in + 0.5));
@@ -1784,15 +1972,16 @@ function drawVertAct5Convert(ctx, t) {
   ctx.save();
   ctx.globalAlpha = al;
 
+  const steps = userMode ? ROULETTE_STEPS_USER : ROULETTE_STEPS;
   let activeFloat = 0;
-  for (let i = 1; i < ROULETTE_STEPS.length; i++) {
-    activeFloat += E.inOut(prog(t, ROULETTE_STEPS[i].t - 0.12, ROULETTE_STEPS[i].t + 0.24));
+  for (let i = 1; i < steps.length; i++) {
+    activeFloat += E.inOut(prog(t, steps[i].t - 0.12, steps[i].t + 0.24));
   }
 
   // ---- TOP ACTIVE STEP HEADER (compact kinetic transition for 9:16) ----
   txt(ctx, 'FLUJO REAL EN WHATSAPP', 540, 178, 14.5, '#6E6E73', 800, 'center', 'JBM');
 
-  ROULETTE_STEPS.forEach((st, idx) => {
+  steps.forEach((st, idx) => {
     const focus = clamp(1 - Math.abs(activeFloat - idx));
     if (focus <= 0.02) return;
     const dy = (idx - activeFloat) * 28;
@@ -2116,7 +2305,7 @@ function drawVertAct6DayNight(ctx, t) {
   ctx.restore();
 }
 
-function drawVertAct7Wheel(ctx, t) {
+function drawVertAct7Wheel(ctx, t, userMode = false) {
   const W = TL.wheel;
   if (t < W.in - 0.05 || t > 34.65) return;
   const inn = E.outQuint(prog(t, W.in, W.in + 0.35));
@@ -2151,8 +2340,9 @@ function drawVertAct7Wheel(ctx, t) {
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  for (let idx = -2; idx < WHEEL_ITEMS.length + 2; idx++) {
-    const label = WHEEL_ITEMS[((idx % WHEEL_ITEMS.length) + WHEEL_ITEMS.length) % WHEEL_ITEMS.length];
+  const items = userMode ? WHEEL_ITEMS_USER : WHEEL_ITEMS;
+  for (let idx = -2; idx < items.length + 2; idx++) {
+    const label = items[((idx % items.length) + items.length) % items.length];
     const rel = idx - pos;
     if (Math.abs(rel) > 2.65) continue;
     const focus = Math.pow(clamp(1 - Math.abs(rel)), 1.35);
@@ -2529,7 +2719,7 @@ function drawVertAct9Specs(ctx, t) {
   ctx.restore();
 }
 
-function drawVertAct10CTA(ctx, t) {
+function drawVertAct10CTA(ctx, t, userMode = false) {
   const CT = TL.cta;
   if (t < CT.in - 0.1) return;
 
@@ -2579,31 +2769,62 @@ function drawVertAct10CTA(ctx, t) {
     ctx.scale(bp, bp);
     ctx.translate(-540, -1066);
 
-    const bw = 456, bh = 78, bx = 540 - bw / 2, by = 1027;
-    ctx.save();
-    ctx.translate(540, by + bh / 2);
-    ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
-    ctx.translate(-540, -(by + bh / 2));
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
-    ctx.shadowBlur = 34;
-    ctx.shadowOffsetY = 10;
-    rr(ctx, bx, by, bw, bh, 22);
-    ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
-    ctx.fill();
-    ctx.restore();
-    rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 21.2);
-    ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.40)' : 'rgba(255,255,255,0.24)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ICON(ctx, 'discord', bx + 50, by + 24, 30, '#F5F5F7');
-    txt(ctx, 'discord.gg/nexoauth2', bx + 98, by + 39, 22, '#F5F5F7', 700, 'left', 'SORA');
-    ICON(ctx, 'arrow', bx + bw - 54, by + 27, 24, '#D4D4D8', 2.4);
-    ctx.restore();
+    if (userMode) {
+      const bw = 620, bh = 96, bx = 540 - bw / 2, by = 1020;
+      ctx.save();
+      ctx.translate(540, by + bh / 2);
+      ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
+      ctx.translate(-540, -(by + bh / 2));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 12;
+      rr(ctx, bx, by, bw, bh, 26);
+      ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 25.2);
+      ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
-    if (t >= 45.15 && t <= 46.55) {
-      const mv = E.outQuint(prog(t, 45.15, 45.68));
-      drawCursor(ctx, lerp(720, bx + bw * 0.62, mv), lerp(1220, by + bh * 0.62, mv), prs, 1.24);
+      drawMinimalBadge(ctx, bx + 56, by + bh / 2, 56, 'whatsapp', true);
+      txt(ctx, 'Entra al Grupo de WhatsApp', bx + 102, by + 33, 23, '#F5F5F7', 700, 'left', 'SORA');
+      txt(ctx, 'chat.whatsapp.com/LXy0cShlRtTEFDzZQolIcg', bx + 102, by + 65, 14.5, '#A1A1AA', 600, 'left', 'JBM');
+      ICON(ctx, 'arrow', bx + bw - 54, by + bh / 2 - 12, 24, '#E4E4E7', 2.4);
+      ctx.restore();
+
+      if (t >= 45.15 && t <= 46.55) {
+        const mv = E.outQuint(prog(t, 45.15, 45.68));
+        drawCursor(ctx, lerp(740, bx + bw * 0.62, mv), lerp(1240, by + bh * 0.62, mv), prs, 1.24);
+      }
+    } else {
+      const bw = 456, bh = 78, bx = 540 - bw / 2, by = 1027;
+      ctx.save();
+      ctx.translate(540, by + bh / 2);
+      ctx.scale(1 - 0.055 * prs, 1 - 0.055 * prs);
+      ctx.translate(-540, -(by + bh / 2));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 10;
+      rr(ctx, bx, by, bw, bh, 22);
+      ctx.fillStyle = prs > 0.08 ? '#222228' : '#18181C';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 21.2);
+      ctx.strokeStyle = prs > 0.08 ? 'rgba(255,255,255,0.40)' : 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ICON(ctx, 'discord', bx + 50, by + 24, 30, '#F5F5F7');
+      txt(ctx, 'discord.gg/nexoauth2', bx + 98, by + 39, 22, '#F5F5F7', 700, 'left', 'SORA');
+      ICON(ctx, 'arrow', bx + bw - 54, by + 27, 24, '#D4D4D8', 2.4);
+      ctx.restore();
+
+      if (t >= 45.15 && t <= 46.55) {
+        const mv = E.outQuint(prog(t, 45.15, 45.68));
+        drawCursor(ctx, lerp(720, bx + bw * 0.62, mv), lerp(1220, by + bh * 0.62, mv), prs, 1.24);
+      }
     }
 
     ctx.restore();
@@ -2615,54 +2836,68 @@ function drawVertAct10CTA(ctx, t) {
     ctx.globalAlpha = fp;
     ctx.translate(0, (1 - fp) * 14);
 
-    if (ASSETS.nexoLogo) {
-      ctx.save();
-      ctx.filter = 'saturate(0)';
-      const nh = 34, nw = nh * (ASSETS.nexoLogo.width / ASSETS.nexoLogo.height);
-      ctx.drawImage(ASSETS.nexoLogo, 540 - 134, 1206 - nh / 2, nw, nh);
-      ctx.restore();
+    if (userMode) {
+      txt(ctx, 'Enlace directo en el perfil / descripción', 540, 1196, 20.5, '#E4E4E7', 700, 'center', 'MAN');
+      txt(ctx, 'Links de TikTok & IG sin marca  •  Videos a Sticker', 540, 1242, 18, '#8E8E93', 600, 'center', 'MAN');
+      txt(ctx, 'Entra al grupo y empieza a enviar', 540, 1276, 17, '#71717A', 500, 'center', 'MAN');
+    } else {
+      if (ASSETS.nexoLogo) {
+        ctx.save();
+        ctx.filter = 'saturate(0)';
+        const nh = 34, nw = nh * (ASSETS.nexoLogo.width / ASSETS.nexoLogo.height);
+        ctx.drawImage(ASSETS.nexoLogo, 540 - 134, 1206 - nh / 2, nw, nh);
+        ctx.restore();
+      }
+      mono(ctx, 22, 800);
+      ctx.fillStyle = '#F5F5F7';
+      spaced(ctx, 'nexoauth2.com', 540 + 18, 1206, 2.5, 'center');
+      txt(ctx, 'Primeros 10s con audio  •  WhatsApp & Discord', 540, 1262, 18.5, '#8E8E93', 600, 'center', 'MAN');
+      txt(ctx, 'by NexOAuth2', 540, 1294, 17, '#71717A', 600, 'center', 'MAN');
     }
-    mono(ctx, 22, 800);
-    ctx.fillStyle = '#F5F5F7';
-    spaced(ctx, 'nexoauth2.com', 540 + 18, 1206, 2.5, 'center');
-    txt(ctx, 'Primeros 10s con audio  •  WhatsApp & Discord', 540, 1262, 18.5, '#8E8E93', 600, 'center', 'MAN');
-    txt(ctx, 'by NexOAuth2', 540, 1294, 17, '#71717A', 600, 'center', 'MAN');
     ctx.restore();
   }
 
   ctx.restore();
 }
 
-function drawVerticalOverlay(ctx, t) {
+function drawVerticalOverlay(ctx, t, userMode = false) {
   const DK = darkAt(t);
   drawVertAct1Hook(ctx, t);
   drawVertAct2OrbitOverlay(ctx, t);
-  drawVertChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel en Discord', 'QR 4K y código de 8 dígitos al instante.', DK);
-  drawVertAct4Ready(ctx, t);
-  drawVertAct5Convert(ctx, t);
+  if (userMode) {
+    drawVertChapterCaption(ctx, t, 10.95, 15.80, 'TIKTOK & INSTAGRAM', 'Manda el link al grupo', 'Saca el video sin marca de agua y crea el sticker.', DK);
+  } else {
+    drawVertChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel en Discord', 'QR 4K y código de 8 dígitos al instante.', DK);
+  }
+  drawVertAct4Ready(ctx, t, userMode);
+  drawVertAct5Convert(ctx, t, userMode);
   drawVertAct6DayNight(ctx, t);
-  drawVertAct7Wheel(ctx, t);
+  drawVertAct7Wheel(ctx, t, userMode);
   drawVertAct8Bento(ctx, t);
   drawVertAct8Favorites(ctx, t);
   drawVertAct9Specs(ctx, t);
-  drawVertAct10CTA(ctx, t);
+  drawVertAct10CTA(ctx, t, userMode);
 }
 
-export function drawMasterOverlay(ctx, t, vert = false) {
+export function drawMasterOverlay(ctx, t, vert = false, userMode = false) {
   if (vert) {
-    drawVerticalOverlay(ctx, t);
+    drawVerticalOverlay(ctx, t, userMode);
     return;
   }
   const DK = darkAt(t);
   drawAct1Hook(ctx, t);
   drawAct2OrbitOverlay(ctx, t);
-  drawChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel con QR 4K, código de 8 dígitos y estado en vivo.', DK);
-  drawAct4Ready(ctx, t);
-  drawAct5Convert(ctx, t);
+  if (userMode) {
+    drawChapterCaption(ctx, t, 10.95, 15.80, 'TIKTOK & INSTAGRAM', 'Manda el link al grupo: saca el video sin marca de agua y lo convierte en sticker.', DK);
+  } else {
+    drawChapterCaption(ctx, t, 10.95, 15.80, 'DISCORD SYNC', 'Panel /setuppanel con QR 4K, código de 8 dígitos y estado en vivo.', DK);
+  }
+  drawAct4Ready(ctx, t, userMode);
+  drawAct5Convert(ctx, t, userMode);
   drawAct6DayNight(ctx, t);
-  drawAct7Wheel(ctx, t);
+  drawAct7Wheel(ctx, t, userMode);
   drawAct8Bento(ctx, t);
   drawAct8Favorites(ctx, t);
   drawAct9Specs(ctx, t);
-  drawAct10CTA(ctx, t);
+  drawAct10CTA(ctx, t, userMode);
 }

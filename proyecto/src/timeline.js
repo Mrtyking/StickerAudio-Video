@@ -111,6 +111,13 @@ export const ROULETTE_STEPS = [
   { t: 25.10, tag: '04', label: 'Activa el sonido',      sub: 'Toca el botón de audio del sticker y escúchalo',  badge: 'AUDIO' },
 ];
 
+export const ROULETTE_STEPS_USER = [
+  { t: 20.75, tag: '01', label: 'Envía video o link',    sub: 'Desde tu galería, TikTok o Instagram, sin borrarlo', badge: 'ENVÍA' },
+  { t: 22.15, tag: '02', label: 'Primeros 10s + audio',  sub: 'Recorta los 10 primeros segundos en 512×512 HD',     badge: '10 SEG' },
+  { t: 23.60, tag: '03', label: 'Responde citándolo',    sub: 'Entrega el Sticker con Sonido listo en el grupo',    badge: 'LISTO' },
+  { t: 25.10, tag: '04', label: 'Activa el sonido',      sub: 'Toca el botón de audio del sticker y escúchalo',     badge: 'AUDIO' },
+];
+
 export const WHEEL_ITEMS = [
   'Toma los primeros 10 segundos con audio',
   'Conserva el video original en el chat',
@@ -120,11 +127,33 @@ export const WHEEL_ITEMS = [
   'Conversión instantánea en alta definición',
 ];
 
+export const WHEEL_ITEMS_USER = [
+  'Links de TikTok e Instagram sin marca de agua',
+  'Toma los primeros 10 segundos con audio',
+  'Conserva el video limpio en el chat',
+  'Guárdalos en Favoritos con un solo toque',
+  'Úsalos en cualquier chat o comunidad',
+  'Solo entra al grupo y envía sin comandos',
+];
+
 export const WORDS = [
   [0.00,  'STICKER'],
   [4.60,  'SONIDO'],
   [9.20,  'DISCORD'],
   [16.00, 'READY'],
+  [20.60, '10 SEG'],
+  [28.00, '24 / 7'],
+  [31.40, 'SIMPLE'],
+  [34.60, 'FAVORITOS'],
+  [39.40, 'ULTRA HD'],
+  [42.60, 'AUDIO'],
+];
+
+export const WORDS_USER = [
+  [0.00,  'STICKER'],
+  [4.60,  'SONIDO'],
+  [9.20,  'LINKS'],
+  [16.00, 'GRUPOS'],
   [20.60, '10 SEG'],
   [28.00, '24 / 7'],
   [31.40, 'SIMPLE'],

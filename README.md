@@ -26,15 +26,28 @@ Proyecto de video programático de alta precisión (**Apple Keynote × Kinetic M
 
 ---
 
+## Modos disponibles (`--mode user` vs `--mode full`)
+
+1. **Modo Público / Cómo Funciona (`--mode user`):**
+   - Diseñado para mostrar a los usuarios cómo usar el bot directamente entrando al grupo de WhatsApp (`https://chat.whatsapp.com/LXy0cShlRtTEFDzZQolIcg?s=cl&p=i&iam=2`), **sin mostrar el panel de Discord ni `/ready`**:
+     - **Enlaces de TikTok e Instagram (`9.2s – 16.0s`):** Copias el link del video, lo pegas en el grupo y el bot **extrae el video limpio sin marca de agua** y enseguida **lo convierte en Sticker con Sonido** (primeros 10s con audio).
+     - **Videos directos (`16.0s – 28.0s`):** Solo entras al grupo y envías cualquier video desde tu galería; el bot responde con el Sticker con Sonido listo para guardar en **Favoritos**.
+     - **Cierre limpio (`42.6s – 48.0s`):** Botón directo al grupo de WhatsApp (`chat.whatsapp.com/LXy0cShlRtTEFDzZQolIcg`) y desvanecimiento musical suave sin saturación de efectos.
+2. **Modo Completo Bot (`--mode full`):**
+   - Incluye la demostración de sincronización por Discord (`/setuppanel` + QR 4K + Pairing Code) y activación `/ready`.
+
+---
+
 ## Cómo renderizar (1 clic en Windows)
 
-Abre **`HACER_VIDEO_STICKERAUDIO.bat`** y elige el formato/calidad:
+Abre **`HACER_VIDEO_STICKERAUDIO.bat`** y elige la opción:
 
-1. **1080p 60 fps Horizontal (`1920×1080`, `16:9`)** *(recomendado — sin voz)*
-2. **TikTok 1080×1920 60 fps Vertical (`9:16` + Voz narrada)** *(nativo para TikTok / Reels / Shorts)*
-3. **1080p 60 fps Ultra (`16:9`)** *(16 muestras de motion-blur por frame)*
-4. **4K 60 fps Horizontal (`3840×2160`)** *(máxima nitidez)*
-5. **Vista previa 540p** *(revisión rápida)*
+1. **Cómo Funciona — TikTok `1080×1920` 60 fps (`9:16` + Voz narrada)** *(recomendado para redes)*
+2. **Cómo Funciona — Horizontal `1920×1080` 60 fps (`16:9` sin voz)**
+3. **Completa Bot — Horizontal `1920×1080` 60 fps (`16:9`)**
+4. **Completa Bot — TikTok `1080×1920` 60 fps (`9:16` + Voz)**
+5. **4K 60 fps Cómo Funciona (`3840×2160`)**
+6. **Vista previa 540p**
 
 ### Comandos manuales (CLI)
 
@@ -43,11 +56,11 @@ cd proyecto
 npm install
 node audio.js
 
-# Versión Normal Horizontal (1920x1080 60 fps)
-node render.js ../temp/sin_audio_h.mp4 --fmt h --gpu --scale 1 --sub 8 --workers 4
-ffmpeg -y -i ../temp/sin_audio_h.mp4 -i stems/mix.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_promo_1080p.mp4
+# Cómo Funciona — TikTok Vertical Narrada (1080x1920 60 fps)
+node render.js ../temp/user_v.mp4 --fmt v --mode user --gpu --scale 1 --sub 8 --workers 4
+ffmpeg -y -i ../temp/user_v.mp4 -i stems/mix_user_tiktok.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_como_funciona_tiktok_1080x1920.mp4
 
-# Versión TikTok Vertical Narrada (1080x1920 60 fps)
-node render.js ../temp/sin_audio_v.mp4 --fmt v --gpu --scale 1 --sub 8 --workers 4
-ffmpeg -y -i ../temp/sin_audio_v.mp4 -i stems/mix_tiktok.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_tiktok_1080x1920.mp4
+# Cómo Funciona — Horizontal (1920x1080 60 fps)
+node render.js ../temp/user_h.mp4 --fmt h --mode user --gpu --scale 1 --sub 8 --workers 4
+ffmpeg -y -i ../temp/user_h.mp4 -i stems/mix_user.wav -map 0:v -map 1:a -c:v copy -ar 48000 -c:a aac -b:a 320k -shortest -movflags +faststart ../videos/stickeraudio_como_funciona_1080p.mp4
 ```

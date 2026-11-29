@@ -221,6 +221,15 @@ export const ORBIT_BADGES_META = [
   { title: '100% Nativo',    sub: 'Toca el audio y suena',      icon: 'whatsapp', dark: true,  pos: [ 4.45, -3.65, -0.6], rot: [-0.04, -0.13, -0.02] },
 ];
 
+export const ORBIT_BADGES_USER = [
+  { title: 'Primeros 10s',     sub: 'Recorte automático + audio', icon: 'clock',    dark: true,  pos: [-4.55,  1.15,  1.4], rot: [ 0.03,  0.16, -0.03] },
+  { title: 'Links TikTok & IG',sub: 'Saca el video sin marca',    icon: 'link',     dark: false, pos: [ 4.65,  1.25,  1.1], rot: [ 0.03, -0.16,  0.03] },
+  { title: '512 × 512 HD',     sub: 'Opus 48 kHz nítido',         icon: 'sparkles', dark: false, pos: [-4.85, -1.35,  2.1], rot: [-0.02,  0.19,  0.02] },
+  { title: 'Cero Comandos',    sub: 'Entra al grupo y envía',     icon: 'zap',      dark: true,  pos: [ 4.85, -1.25,  1.9], rot: [-0.02, -0.18, -0.02] },
+  { title: 'Video Limpio',     sub: 'Descarga HD sin logos',      icon: 'download', dark: false, pos: [-4.35, -3.75, -0.8], rot: [-0.04,  0.13,  0.02] },
+  { title: '100% Nativo',      sub: 'Toca el audio y suena',      icon: 'whatsapp', dark: true,  pos: [ 4.45, -3.65, -0.6], rot: [-0.04, -0.13, -0.02] },
+];
+
 export function makeBadgeDef(meta) {
   return {
     w: 356,
@@ -676,6 +685,423 @@ export const LIFT_PAIR_DEF = {
     } else {
       ICON(ctx, 'clock', 58, 331, 22, '#A1A1AA', 2.2);
       txt(ctx, 'Waiting for device confirmation...', 92, 342, 14.5, '#D4D4D8', 600);
+    }
+  },
+};
+
+// ============================================================================
+// 5. USER MODE ACT 3 (9.20s – 16.00s): PASTE TIKTOK / INSTAGRAM LINK IN WHATSAPP
+//    -> BOT EXTRACTS CLEAN NO-WATERMARK VIDEO + CREATES SOUND STICKER!
+// ============================================================================
+export const USER_LINK_BAR_DEF = {
+  w: 980,
+  h: 250,
+  tex: 2,
+  draw(ctx, t) {
+    const D = TL.discord;
+    const typedStr = typed('https://vm.tiktok.com/ZMk9x7Q2/', t, D.cmdType[0], D.cmdType[1]);
+    const showToast = t >= D.cmdType[0] - 0.05;
+    const toastP = E.outBack(prog(t, D.cmdType[0] - 0.05, D.cmdType[0] + 0.34), 1.3);
+    const press = t >= D.cmdEnter && t < D.cmdEnter + 0.24 ? Math.sin(prog(t, D.cmdEnter, D.cmdEnter + 0.24) * Math.PI) : 0;
+
+    if (showToast && toastP > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = clamp(toastP * 1.4);
+      const ay = 14 + (1 - toastP) * 18;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 32;
+      rr(ctx, 30, ay, 920, 102, 22);
+      ctx.fillStyle = '#141417';
+      ctx.fill();
+      ctx.restore();
+      rr(ctx, 30, ay, 920, 102, 22);
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      rr(ctx, 44, ay + 14, 892, 74, 16);
+      ctx.fillStyle = '#1E1E22';
+      ctx.fill();
+
+      // TikTok + Instagram monochrome badges
+      drawMinimalBadge(ctx, 82, ay + 51, 44, 'tiktok', true);
+      drawMinimalBadge(ctx, 134, ay + 51, 44, 'instagram', true);
+
+      txt(ctx, 'Enlace de TikTok o Instagram copiado', 172, ay + 40, 20, '#FFFFFF', 700, 'left', 'SORA');
+      txt(ctx, 'Pégalo en el grupo: saca el video sin marca de agua y crea el sticker', 172, ay + 68, 14.5, '#A1A1AA', 500, 'left', 'MAN');
+
+      rr(ctx, 782, ay + 36, 136, 30, 15);
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fill();
+      txt(ctx, 'SIN MARCA HD', 850, ay + 51, 11.5, '#F5F5F7', 800, 'center', 'JBM');
+      ctx.restore();
+    }
+
+    // Authentic dark iOS WhatsApp chat input bar
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 14;
+    rr(ctx, 30, 134, 920, 88, 44);
+    ctx.fillStyle = '#18181C';
+    ctx.fill();
+    ctx.restore();
+
+    rr(ctx, 30.75, 134.75, 918.5, 86.5, 43.2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(78, 178, 22, 0, Math.PI * 2);
+    ctx.fillStyle = '#27272A';
+    ctx.fill();
+    ICON(ctx, 'link', 67, 167, 22, '#E4E4E7', 2.2);
+
+    mono(ctx, 24, 600);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const tw = typedStr ? ctx.measureText(typedStr).width : 0;
+    if (typedStr) ctx.fillText(typedStr, 116, 178);
+    else txt(ctx, 'Pega un link de TikTok, Instagram o envía un video...', 116, 178, 21, '#71717A', 500, 'left', 'MAN');
+
+    if (t >= D.cmdType[0] - 0.1 && t < D.cmdEnter + 0.1) {
+      ctx.fillStyle = '#FFFFFF';
+      rr(ctx, 120 + tw, 158, 3.5, 40, 1.5);
+      ctx.fill();
+    }
+
+    const kx = 812, ky = 152;
+    ctx.save();
+    ctx.translate(kx + 60, ky + 26);
+    ctx.scale(1 - 0.09 * press, 1 - 0.09 * press);
+    ctx.translate(-(kx + 60), -(ky + 26));
+    rr(ctx, kx, ky, 120, 52, 26);
+    ctx.fillStyle = press > 0.05 ? '#D4D4D8' : '#E4E4EA';
+    ctx.fill();
+    txt(ctx, 'ENVIAR', kx + 48, ky + 26, 14, '#09090B', 800, 'center', 'JBM');
+    ICON(ctx, 'send', kx + 86, ky + 16, 20, '#09090B', 2.4);
+    ctx.restore();
+  },
+};
+
+export const USER_LINK_WIN_DEF = {
+  w: 1520,
+  h: 920,
+  tex: 2,
+  draw(ctx, t) {
+    const W = 1520, H = 920;
+    const D = TL.discord;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 64;
+    ctx.shadowOffsetY = 28;
+    rr(ctx, 0, 0, W, H, 26);
+    ctx.fillStyle = '#141417';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rr(ctx, 0, 0, W, H, 26);
+    ctx.clip();
+
+    // Left WhatsApp Desktop Sidebar (Chats / Grupos)
+    ctx.fillStyle = '#0D0D10';
+    ctx.fillRect(0, 0, 320, H);
+    [['#52525B', 26], ['#71717A', 44], ['#A1A1AA', 62]].forEach(([c, cx]) => {
+      ctx.beginPath(); ctx.arc(cx, 24, 5.2, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+    });
+
+    ICON(ctx, 'whatsapp', 24, 56, 26, '#F5F5F7');
+    txt(ctx, 'WhatsApp Grupos', 60, 69, 18, '#FFFFFF', 800, 'left', 'SORA');
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, 98, 320, 1);
+
+    const groups = [
+      ['Vault Clips', 'Link recibido · Sticker listo', true, 'volume'],
+      ['TikTok & Reels HD', 'Video sin marca enviado', false, 'tiktok'],
+      ['Memes con Sonido', 'Demon envió un video', false, 'sparkles'],
+      ['Música & Edits', 'Sticker guardado ★', false, 'music'],
+    ];
+    groups.forEach(([gname, gsub, active, ic], idx) => {
+      const gy = 116 + idx * 76;
+      if (active) {
+        rr(ctx, 14, gy, 292, 66, 16);
+        ctx.fillStyle = '#1F1F25';
+        ctx.fill();
+      }
+      drawMinimalBadge(ctx, 48, gy + 33, 42, ic, true);
+      txt(ctx, gname, 80, gy + 24, 15.5, active ? '#FFFFFF' : '#D4D4D8', active ? 700 : 600);
+      txt(ctx, gsub, 80, gy + 45, 12.5, '#8E8E93', 500);
+    });
+
+    // Main WhatsApp Group Chat Canvas
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(320, 0, 1200, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(320, 0, 1, H);
+    ctx.fillRect(320, 68, 1200, 1);
+
+    drawMinimalBadge(ctx, 362, 34, 40, 'volume', true);
+    txt(ctx, 'Vault Clips', 394, 26, 17.5, '#FFFFFF', 700, 'left', 'SORA');
+    txt(ctx, 'Grupo abierto  •  Envía cualquier link de TikTok, Instagram o video directo', 394, 47, 13.5, '#8E8E93', 500);
+
+    const appear = E.outExpo(prog(t, D.panelLand - 0.15, D.panelLand + 0.45));
+    ctx.save();
+    ctx.globalAlpha = appear;
+    ctx.translate(0, (1 - appear) * 26);
+
+    // 1. User Sent Link Bubble (`Demon` sends TikTok/IG link!)
+    const lx = 376, ly = 96, lw = 860, lh = 148;
+    rr(ctx, lx, ly, lw, lh, 20);
+    ctx.fillStyle = '#1C1C21';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.stroke();
+
+    txt(ctx, 'Demon', lx + 24, ly + 26, 15, '#E4E4E7', 700);
+    rr(ctx, lx + 94, ly + 15, 154, 22, 11);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fill();
+    txt(ctx, 'MIEMBRO DEL GRUPO', lx + 171, ly + 26, 10.5, '#A1A1AA', 800, 'center', 'JBM');
+
+    // Embedded link preview strip inside WhatsApp bubble
+    rr(ctx, lx + 20, ly + 48, lw - 40, 80, 14);
+    ctx.fillStyle = '#121216';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(lx + 20, ly + 48, 4, 80);
+    ICON(ctx, 'tiktok', lx + 42, ly + 66, 24, '#F5F5F7');
+    ICON(ctx, 'instagram', lx + 74, ly + 66, 24, '#A1A1AA', 2.0);
+    txt(ctx, 'https://vm.tiktok.com/ZMk9x7Q2/', lx + 114, ly + 76, 19, '#FFFFFF', 700, 'left', 'JBM');
+    txt(ctx, 'Enlace detectado  •  También compatible con instagram.com/reel/...', lx + 114, ly + 104, 13.5, '#8E8E93', 500);
+    txt(ctx, '9:41 p. m.', lx + lw - 48, ly + 26, 12.5, '#8E8E93', 500, 'right');
+    ICON(ctx, 'check2', lx + lw - 40, ly + 19, 15, '#E4E4E7', 2);
+
+    // 2. Bot Automatic Response Pipeline Card (`StickerAudio`)
+    const cx = 376, cy = 268, cw = 1068, ch = 596;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.42)';
+    ctx.shadowBlur = 28;
+    rr(ctx, cx, cy, cw, ch, 20);
+    ctx.fillStyle = '#121216';
+    ctx.fill();
+    ctx.restore();
+    rr(ctx, cx, cy, cw, ch, 20);
+    ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+    ctx.stroke();
+
+    const onlineK = E.inOut(prog(t, D.onlineFlip, D.onlineFlip + 0.4));
+    ctx.fillStyle = mixHex('#71717A', '#FFFFFF', onlineK);
+    ctx.fillRect(cx, cy + 18, 4, ch - 36);
+
+    drawMinimalBadge(ctx, cx + 44, cy + 44, 42, 'volume', true);
+    txt(ctx, 'StickerAudio', cx + 78, cy + 36, 20, '#FFFFFF', 800, 'left', 'SORA');
+    txt(ctx, 'Respuesta automática en el grupo  •  Cero comandos necesarios', cx + 78, cy + 58, 14, '#8E8E93', 500);
+
+    rr(ctx, cx + cw - 224, cy + 28, 196, 32, 16);
+    ctx.fillStyle = '#1E1E24';
+    ctx.fill();
+    txt(ctx, onlineK > 0.5 ? '✓ PROCESADO EN VIVO' : 'PROCESANDO LINK...', cx + cw - 126, cy + 44, 11.5, '#F5F5F7', 800, 'center', 'JBM');
+
+    const steps = [
+      ['01', 'Extrae el Video Limpio (Sin Marca de Agua)', 'Descarga el clip original de TikTok o Instagram en HD y lo envía limpio al grupo.', t >= D.clickQr, 'Video Limpio HD'],
+      ['02', 'Lo Convierte en Sticker con Sonido', 'Toma los primeros 10 segundos con audio Opus 48 kHz y responde con el sticker.', t >= D.clickPair, 'Sticker + Audio'],
+      ['03', 'También con Videos Directos de tu Galería', 'Si envías cualquier video desde tu teléfono, lo convierte en sticker igual de rápido.', onlineK > 0.5, '100% Automático'],
+    ];
+
+    steps.forEach(([num, title, desc, doneS, btnLbl], i) => {
+      const ry = cy + 102 + i * 154;
+      rr(ctx, cx + 26, ry, cw - 52, 134, 16);
+      ctx.fillStyle = doneS ? '#1B1B21' : '#16161B';
+      ctx.fill();
+      ctx.strokeStyle = doneS ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)';
+      ctx.stroke();
+
+      rr(ctx, cx + 50, ry + 26, 44, 30, 8);
+      ctx.fillStyle = doneS ? '#E4E4EA' : '#27272A';
+      ctx.fill();
+      txt(ctx, num, cx + 72, ry + 41, 13, doneS ? '#09090B' : '#E4E4E7', 800, 'center', 'JBM');
+
+      txt(ctx, title, cx + 112, ry + 41, 21, '#FFFFFF', 700, 'left', 'SORA');
+      txt(ctx, desc, cx + 112, ry + 84, 15.5, '#A1A1AA', 500, 'left', 'MAN');
+
+      const bx = cx + cw - 246, by = ry + 43, bw = 192, bh = 48;
+      rr(ctx, bx, by, bw, bh, 14);
+      ctx.fillStyle = doneS ? '#E4E4EA' : '#24242B';
+      ctx.fill();
+      txt(ctx, doneS ? `✓ ${btnLbl}` : btnLbl, bx + bw / 2, by + bh / 2, 14, doneS ? '#09090B' : '#D4D4D8', 800, 'center', 'JBM');
+    });
+
+    ctx.restore();
+    ctx.restore();
+  },
+};
+
+export const LIFT_CLEAN_VIDEO_DEF = {
+  w: 440,
+  h: 530,
+  tex: 2,
+  draw(ctx, t) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    rr(ctx, 12, 12, 416, 506, 22);
+    ctx.fillStyle = '#121215';
+    ctx.fill();
+    ctx.restore();
+
+    rr(ctx, 12.75, 12.75, 414.5, 504.5, 21.2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.save();
+    rr(ctx, 12, 12, 416, 506, 22);
+    ctx.clip();
+    ctx.fillStyle = '#E4E4E7';
+    ctx.fillRect(12, 12, 5, 506);
+    ctx.restore();
+
+    txt(ctx, '01 · Video Limpio', 38, 46, 21, '#FFFFFF', 800, 'left', 'SORA');
+    txt(ctx, 'Extraído del link sin marca de agua', 38, 73, 13.5, '#A1A1AA', 600, 'left', 'MAN');
+
+    const vx = 65, vy = 96, vs = 310, vr = 18;
+    drawShhhFrame(ctx, IMAGES.shhhSheet, Math.max(0, (t - 12.65) * 1.15), vx, vy, vs, vs, { radius: vr, fit: 'cover' });
+
+    // Top-right clean badge inside video
+    rr(ctx, vx + vs - 128, vy + 14, 114, 28, 14);
+    ctx.fillStyle = 'rgba(12, 12, 15, 0.82)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    txt(ctx, '✓ SIN MARCA', vx + vs - 71, vy + 28, 11, '#FFFFFF', 800, 'center', 'JBM');
+
+    // Bottom gradient + duration inside clean video
+    ctx.save();
+    rr(ctx, vx, vy, vs, vs, vr);
+    ctx.clip();
+    const vg = ctx.createLinearGradient(vx, vy + vs - 64, vx, vy + vs);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.82)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(vx, vy + vs - 64, vs, 64);
+    ICON(ctx, 'videoSolid', vx + 16, vy + vs - 27, 15, '#FFFFFF');
+    txt(ctx, '0:28 · HD Limpio', vx + 38, vy + vs - 19, 12.5, '#FFFFFF', 700, 'left', 'JBM');
+
+    // Silky diagonal specular light sweep across the clean video!
+    const sweepU = ((Math.max(0, t - 12.60) * 0.55) % 1.50) - 0.25;
+    const cx = vx + sweepU * (vs + 120) - 60;
+    const cy = vy + sweepU * (vs + 120) - 60;
+    const sg = ctx.createLinearGradient(cx - 58, cy - 58, cx + 58, cy + 58);
+    sg.addColorStop(0.00, 'rgba(255, 255, 255, 0)');
+    sg.addColorStop(0.45, 'rgba(255, 255, 255, 0.18)');
+    sg.addColorStop(0.50, 'rgba(255, 255, 255, 0.34)');
+    sg.addColorStop(0.55, 'rgba(255, 255, 255, 0.18)');
+    sg.addColorStop(1.00, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(vx, vy, vs, vs);
+    ctx.restore();
+
+    // Luminous Fiber-Optic White Filament gliding around the video frame!
+    ctx.save();
+    rr(ctx, vx - 1.5, vy - 1.5, vs + 3, vs + 3, vr + 1.5);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.92)';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([165, 1060]);
+    ctx.lineDashOffset = -(t * 240);
+    rr(ctx, vx - 1.5, vy - 1.5, vs + 3, vs + 3, vr + 1.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    rr(ctx, 38, 426, 98, 24, 7);
+    ctx.fillStyle = '#27272A';
+    ctx.fill();
+    txt(ctx, 'TIKTOK & IG', 87, 438, 11, '#FFFFFF', 800, 'center', 'JBM');
+    txt(ctx, 'Descarga limpia automática', 148, 438, 14, '#E4E4E7', 600);
+    txt(ctx, 'Saca el video original y lo deja en el chat', 38, 478, 13, '#8E8E93', 500);
+  },
+};
+
+export const LIFT_LINK_STICKER_DEF = {
+  w: 490,
+  h: 410,
+  tex: 2,
+  draw(ctx, t) {
+    const D = TL.discord;
+    const ready = prog(t, D.onlineFlip, D.onlineFlip + 0.35);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    rr(ctx, 12, 12, 466, 386, 22);
+    ctx.fillStyle = '#121215';
+    ctx.fill();
+    ctx.restore();
+
+    rr(ctx, 12.75, 12.75, 464.5, 384.5, 21.2);
+    ctx.strokeStyle = ready > 0.5 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.20)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.save();
+    rr(ctx, 12, 12, 466, 386, 22);
+    ctx.clip();
+    ctx.fillStyle = ready > 0.5 ? '#FFFFFF' : '#71717A';
+    ctx.fillRect(12, 12, 5, 386);
+    ctx.restore();
+
+    txt(ctx, '02 · Y lo hace Sticker', 38, 46, 21, '#FFFFFF', 800, 'left', 'SORA');
+    txt(ctx, 'Primeros 10 segundos con audio incluidos', 38, 73, 13.5, '#A1A1AA', 600, 'left', 'MAN');
+
+    // Authentic WhatsApp Sound-Sticker bubble on the left + spec bullets on the right!
+    drawWhatsAppStickerReply(ctx, 38, 94, 154, 210, IMAGES.shhhSheet, {
+      sender: 'Demon',
+      clipTime: Math.max(0, (t - 13.75) * 1.2),
+      audioActive: ready > 0.4,
+      timeLabel: '9:41 p. m.',
+    });
+
+    const rx = 212;
+    [
+      ['volume',   'Con Sonido Real',   'Toca el icono y suena'],
+      ['clock',    'Primeros 10s HD',   '512×512 · Opus 48 kHz'],
+      ['star',     'Guarda en Favoritos','Úsalo en cualquier chat'],
+    ].forEach(([ic, t1, t2], idx) => {
+      const ry = 104 + idx * 66;
+      rr(ctx, rx, ry, 240, 56, 14);
+      ctx.fillStyle = '#1B1B20';
+      ctx.fill();
+      ICON(ctx, ic, rx + 14, ry + 17, 22, '#F5F5F7', 2.1);
+      txt(ctx, t1, rx + 46, ry + 21, 14, '#FFFFFF', 700, 'left', 'SORA');
+      txt(ctx, t2, rx + 46, ry + 40, 12, '#98989F', 500, 'left', 'MAN');
+    });
+
+    rr(ctx, 38, 322, 414, 50, 14);
+    ctx.fillStyle = ready > 0.5 ? '#222228' : '#1C1C22';
+    ctx.fill();
+    if (ready > 0.5) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ICON(ctx, 'check', 58, 336, 22, '#FFFFFF', 3);
+      txt(ctx, 'VIDEO LIMPIO + STICKER ENVIADOS', 92, 347, 14, '#FFFFFF', 800, 'left', 'JBM');
+    } else {
+      ICON(ctx, 'sparkles', 58, 336, 22, '#D4D4D8', 2.1);
+      txt(ctx, 'Convirtiendo los primeros 10s a sticker...', 92, 347, 14, '#D4D4D8', 600);
     }
   },
 };

@@ -91,9 +91,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   }
 
   // ---------------- Stereo Mix Buffers & Cue Registry ----------------
-  const sfxL = new Float64Array(N), sfxR = new Float64Array(N);
   const musL = new Float64Array(N), musR = new Float64Array(N);
-  const sidechain = new Float64Array(N); // ducks music subtly on major hits/SFX
   const cues = [];
 
   class Pool {
@@ -101,7 +99,13 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     next() { if (!this.items.length) return null; const v = this.items[this.i % this.items.length]; this.i++; return v; }
   }
 
-  function addSfx(sndOrPool, t, db = -6, pan = 0, align = 'onset', desc = '', duckAmt = 0) {
+  function makeBus() {
+    return { sfxL: new Float64Array(N), sfxR: new Float64Array(N), sidechain: new Float64Array(N) };
+  }
+  const busFull = makeBus();
+  const busUser = makeBus();
+
+  function addSfxTo(bus, sndOrPool, t, db = -6, pan = 0, align = 'onset', desc = '', duckAmt = 0) {
     const snd = sndOrPool instanceof Pool ? sndOrPool.next() : sndOrPool;
     if (!snd) return;
     const off = align === 'onset' ? onsetSec(snd) : align === 'peak' ? peakSec(snd) : 0;
@@ -115,14 +119,21 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     for (let i = 0; i < snd.frames; i++) {
       const dst = startIdx + i;
       if (dst < 0 || dst >= N) continue;
-      sfxL[dst] += snd.L[i] * gL;
-      sfxR[dst] += snd.R[i] * gR;
+      bus.sfxL[dst] += snd.L[i] * gL;
+      bus.sfxR[dst] += snd.R[i] * gR;
       if (duckAmt > 0) {
         const env = Math.max(Math.abs(snd.L[i]), Math.abs(snd.R[i])) * duckAmt;
-        if (env > sidechain[dst]) sidechain[dst] = env;
+        if (env > bus.sidechain[dst]) bus.sidechain[dst] = env;
       }
     }
     if (desc) cues.push([t.toFixed(2), desc]);
+  }
+
+  // Shared helper adds to BOTH full & user buses; mode-specific cues use addSfxTo(busFull/busUser, ...)
+  function addSfx(sndOrPool, t, db = -6, pan = 0, align = 'onset', desc = '', duckAmt = 0) {
+    const snd = sndOrPool instanceof Pool ? sndOrPool.next() : sndOrPool;
+    addSfxTo(busFull, snd, t, db, pan, align, desc, duckAmt);
+    addSfxTo(busUser, snd, t, db, pan, align, '', duckAmt);
   }
 
   // ---------------- Load Curated Studio SFX Palette ----------------
@@ -165,21 +176,22 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
   const SCAN = loadSfx('scan_ui.wav', 0, 1.2, 0.25);
   const TICK = loadSfx('select_clean.wav', 0, 0.28, 0.08) || loadSfx('swatch_click.wav');
 
-  function typeText(str, a, b, db = -13, label = '') {
+  function typeTextBus(bus, str, a, b, db = -13, label = '') {
     const len = str.length;
     let last = -1;
     for (let k = 1; k <= len; k++) {
       const t = a + ((k - 0.5) / len) * (b - a);
-      if (t - last < 0.046) continue;
+      if (t - last < 0.048) continue;
       last = t;
-      addSfx(TYPE_POOL, t, db, ((k * 31) % 9 - 4) * 0.04, 'onset', k === 1 ? label : '');
+      addSfxTo(bus, TYPE_POOL, t, db, ((k * 31) % 9 - 4) * 0.04, 'onset', k === 1 ? label : '');
     }
   }
 
   // =========================================================================
   // 1. REAL TRACK BED: "MONTAGEM ALQUIMIA" (h6itam, n7san7os & Mc Menor Do Alvorada)
   //    Calibrated low & warm ("musica bajita todo equilibrado bien") with silky
-  //    one-pole 8.5 kHz warmth filter so UI clicks, sticker audio & TikTok voice shine!
+  //    8.5 kHz warmth filter AND smooth 3.7s cosine fade-out at the finale (44.1s -> 47.85s)
+  //    so the ending breathes cleanly with zero audio clutter!
   // =========================================================================
   const MONTAGEM = loadSfx('montagem_alquimia.wav');
   if (MONTAGEM) {
@@ -194,8 +206,10 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     for (let i = 0; i < len; i++) {
       const tSec = i / SR;
       const nightDip = (tSec >= 29.0 && tSec <= 31.2) ? 0.78 : 1.0;
-      const rawL = MONTAGEM.L[i] * norm * nightDip;
-      const rawR = MONTAGEM.R[i] * norm * nightDip;
+      // Silky musical wind-down in Act 10 so ending is calm & uncluttered (no rebound after last voice line!)
+      const endTaper = tSec <= 42.6 ? 1.0 : 0.5 * (1 + Math.cos(Math.PI * Math.min(1, (tSec - 42.6) / 4.8)));
+      const rawL = MONTAGEM.L[i] * norm * nightDip * endTaper;
+      const rawR = MONTAGEM.R[i] * norm * nightDip * endTaper;
       lpL = rawL * (1 - aLP) + lpL * aLP;
       lpR = rawR * (1 - aLP) + lpR * aLP;
       musL[i] = lpL;
@@ -237,30 +251,51 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     addSfx(pitchShift(TILE_POOL.next(), i * 1.5), 5.12 + i * 0.09, -11, -0.45 + i * 0.18, 'onset', i === 0 ? 'entran las 6 insignias 3D en orbita' : '');
   }
 
-  // ACT 3: Discord /setuppanel + 3D Window + Pop-out 4K QR & Pairing Code
+  // ACT 3: Full mode (Discord /setuppanel) vs User mode (TikTok & Instagram Link -> Clean Video + Sticker)
   const D = TL.discord;
-  addSfx(WHOOSH_POOL, D.in + 0.05, -7, 0, 'peak', 'entra barra flotante de Discord');
-  addSfx(POP, D.cmdPill + 0.05, -10, 0, 'onset');
-  typeText('/setuppanel', D.cmdType[0], D.cmdType[1], -11, 'escribe "/setuppanel"');
-  addSfx(CLICK, D.cmdEnter, -6, 0.15, 'onset', 'presiona ENTER en /setuppanel');
-  addSfx(WHOOSH_POOL, D.winIn[0] + 0.22, -6, 0, 'peak', 'despliega ventana 3D Discord Components V2');
-  addSfx(MSG_POP, D.panelLand + 0.05, -8, 0, 'onset', 'aterriza contenedor StickerAudio Sync');
-  addSfx(CLICK, D.clickQr, -6, 0.2, 'onset', 'clic en Generate QR Code');
-  addSfx(WHOOSH_SHORT, D.liftQr[0] + 0.14, -8, -0.28, 'peak', 'sale en 3D tarjeta QR 4K (3840x3840)');
-  addSfx(SCAN, D.liftQr[0] + 0.25, -15, -0.25, 'onset', 'laser escaner sobre QR 4K');
-  addSfx(CLICK, D.clickPair, -6, 0.2, 'onset', 'clic en Pairing Code');
-  addSfx(WHOOSH_SHORT, D.liftPair[0] + 0.14, -8, 0.28, 'peak', 'sale en 3D tarjeta Pairing Code K7QX-29PM');
-  addSfx(SUCCESS, D.onlineFlip, -5, 0.2, 'onset', 'WhatsApp vinculado: SESSION ONLINE 24/7', 0.45);
+  // Full mode Act 3 cues
+  addSfxTo(busFull, WHOOSH_POOL, D.in + 0.05, -7, 0, 'peak', 'entra barra flotante');
+  addSfxTo(busFull, POP, D.cmdPill + 0.05, -10, 0, 'onset');
+  typeTextBus(busFull, '/setuppanel', D.cmdType[0], D.cmdType[1], -11, 'escribe "/setuppanel"');
+  addSfxTo(busFull, CLICK, D.cmdEnter, -6, 0.15, 'onset', 'presiona ENTER');
+  addSfxTo(busFull, WHOOSH_POOL, D.winIn[0] + 0.22, -6, 0, 'peak', 'despliega ventana 3D');
+  addSfxTo(busFull, MSG_POP, D.panelLand + 0.05, -8, 0, 'onset');
+  addSfxTo(busFull, CLICK, D.clickQr, -6, 0.2, 'onset');
+  addSfxTo(busFull, WHOOSH_SHORT, D.liftQr[0] + 0.14, -8, -0.28, 'peak');
+  addSfxTo(busFull, SCAN, D.liftQr[0] + 0.25, -15, -0.25, 'onset');
+  addSfxTo(busFull, CLICK, D.clickPair, -6, 0.2, 'onset');
+  addSfxTo(busFull, WHOOSH_SHORT, D.liftPair[0] + 0.14, -8, 0.28, 'peak');
+  addSfxTo(busFull, SUCCESS, D.onlineFlip, -6, 0.2, 'onset', '', 0.40);
 
-  // ACT 4: Macro /ready -> Giant Autopilot Toggle + 8-Group Collage
+  // User mode Act 3 cues: Copy TikTok/IG link -> Send in WhatsApp -> Clean Video pop-out + Sound Sticker pop-out
+  addSfxTo(busUser, WHOOSH_POOL, D.in + 0.05, -7.5, 0, 'peak');
+  addSfxTo(busUser, POP, D.cmdPill + 0.08, -9.5, 0, 'onset');
+  typeTextBus(busUser, 'tiktok.com', D.cmdType[0], D.cmdType[1], -12.5);
+  addSfxTo(busUser, CLICK, D.cmdEnter, -6, 0.18, 'onset');
+  addSfxTo(busUser, WHOOSH_POOL, D.winIn[0] + 0.22, -6.5, 0, 'peak');
+  addSfxTo(busUser, MSG_POP, D.panelLand + 0.05, -7.5, -0.15, 'onset');
+  addSfxTo(busUser, MSG_POP, D.clickQr, -7.0, -0.2, 'onset');
+  addSfxTo(busUser, WHOOSH_SHORT, D.liftQr[0] + 0.14, -8.5, -0.25, 'peak');
+  addSfxTo(busUser, MSG_POP, D.clickPair, -7.0, 0.2, 'onset');
+  addSfxTo(busUser, WHOOSH_SHORT, D.liftPair[0] + 0.14, -8.5, 0.25, 'peak');
+  addSfxTo(busUser, SUCCESS, D.onlineFlip, -6.5, 0.15, 'onset', '', 0.35);
+
+  // ACT 4: Full mode (/ready) vs User mode (Solo entra al grupo y envía)
   const R = TL.ready;
-  addSfx(WHOOSH_POOL, R.in + 0.05, -7, 0, 'peak', 'cambio a estudio blanco: comando /ready');
-  typeText('/ready', R.type[0], R.type[1], -10.5, 'admin escribe "/ready" en el grupo');
-  addSfx(CLICK, R.sendClick, -6, 0.22, 'onset', 'clic en enviar /ready');
-  addSfx(SWITCH_ON, R.switchFlip, -3.5, 0, 'onset', 'switch gigante Auto-Sticker se activa en verde', 0.55);
-  addSfx(SNAP, R.switchFlip + 0.01, -8, 0, 'onset');
+  addSfxTo(busFull, WHOOSH_POOL, R.in + 0.05, -7, 0, 'peak', 'cambio a estudio blanco');
+  typeTextBus(busFull, '/ready', R.type[0], R.type[1], -10.5, 'escribe "/ready"');
+  addSfxTo(busFull, CLICK, R.sendClick, -6, 0.22, 'onset');
+  addSfxTo(busFull, SWITCH_ON, R.switchFlip, -3.5, 0, 'onset', '', 0.55);
+  addSfxTo(busFull, SNAP, R.switchFlip + 0.01, -8, 0, 'onset');
+
+  addSfxTo(busUser, WHOOSH_POOL, R.in + 0.05, -7.5, 0, 'peak');
+  addSfxTo(busUser, POP, R.barIn + 0.12, -9.0, 0, 'onset');
+  addSfxTo(busUser, CLICK, R.sendClick, -5.5, 0.18, 'onset');
+  addSfxTo(busUser, WHOOSH_SHORT, R.morphToggle[0] + 0.15, -9.0, 0, 'peak');
+  addSfxTo(busUser, SUCCESS, R.switchFlip, -6.5, 0, 'onset', '', 0.35);
+
   for (let i = 0; i < 8; i++) {
-    addSfx(pitchShift(TILE_POOL.next(), -2 + i * 1.1), R.collageIn + i * 0.048, -12, -0.5 + i * 0.14, 'onset', i === 0 ? 'explota collage de 8 grupos autorizados' : '');
+    addSfx(pitchShift(TILE_POOL.next(), -2 + i * 1.1), R.collageIn + i * 0.048, -12.5, -0.5 + i * 0.14, 'onset', i === 0 ? 'collage de 8 categorias' : '');
   }
 
   // ACT 5: Kinetic Dot-Roulette + Live Video-to-Sound-Sticker Conversion
@@ -313,51 +348,53 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     addSfx(pitchShift(SNAP, i * 2), ts + 0.01, -9, 0, 'onset');
   });
 
-  // ACT 10: Obsidian Apple × NexOAuth2 Finale & CTA
+  // ACT 10: Minimalist Uncluttered Obsidian Finale & CTA
+  // (Cleaned up per user feedback: removed stacked riser + reverb hit + sparkle + loud notification pile-up at the end!)
   const CT = TL.cta;
-  addSfx(RISER, CT.in + 0.15, -8, 0, 'peak', 'transicion al cierre obsidiana');
-  addSfx(HIT, CT.wordmark, -4.5, 0, 'onset', 'entra StickerAudio en cierre minimalista', 0.6);
-  addSfx(SPARKLE, CT.headline + 0.12, -10, 0, 'onset', 'revela Stickers con Sonido. Reimaginados.');
-  addSfx(POP, CT.buttons + 0.08, -8, -0.2, 'onset', 'aparecen botones CTA');
-  addSfx(DISCORD, CT.discordPing, -3.5, 0.0, 'onset', 'notificacion Discord: discord.gg/nexoauth2', 0.45);
-  addSfx(CLICK, CT.clickPrimary, -5, 0.0, 'onset', 'clic final en discord.gg/nexoauth2');
+  addSfx(WHOOSH_SHORT, CT.in + 0.10, -13.5, 0, 'peak', 'transicion limpia al cierre obsidiana');
+  addSfx(POP, CT.buttons + 0.08, -12.5, 0, 'onset', 'aparece boton final CTA');
+  addSfx(CLICK, CT.clickPrimary, -8.0, 0.0, 'onset', 'clic limpio en boton CTA final');
 
   // =========================================================================
-  // 3. TIKTOK SPANISH VOICEOVER TRACK (`vo/vo_01.wav` .. `vo_11.wav`)
+  // 3. TIKTOK SPANISH VOICEOVER BUILDER (supports `vo/` and `vo_user/`)
   // =========================================================================
-  const voL = new Float64Array(N), voR = new Float64Array(N), voDuck = new Float64Array(N);
-  const VO_SEGMENTS = [
-    ['vo/vo_01.wav',  0.06],
-    ['vo/vo_02.wav',  3.24],
-    ['vo/vo_03.wav',  4.72],
-    ['vo/vo_04.wav',  9.34],
-    ['vo/vo_05.wav', 16.10],
-    ['vo/vo_06.wav', 20.72],
-    ['vo/vo_07.wav', 28.08],
-    ['vo/vo_08.wav', 31.50],
-    ['vo/vo_09.wav', 36.82],
-    ['vo/vo_10.wav', 39.56],
-    ['vo/vo_11.wav', 43.05],
-  ];
-  for (const [vf, vt] of VO_SEGMENTS) {
-    const clip = loadSfx(vf);
-    if (!clip) continue;
-    let pk = 1e-6;
-    for (let i = 0; i < clip.L.length; i++) pk = Math.max(pk, Math.abs(clip.L[i]), Math.abs(clip.R[i]));
-    const gVo = Math.pow(10, -2.2 / 20) / pk; // Clean -2.2 dBFS voice peak
-    const i0 = Math.max(0, Math.round(vt * SR));
-    const len = Math.min(N - i0, clip.L.length);
-    const fade = Math.min(Math.floor(0.015 * SR), Math.floor(len / 4));
-    for (let i = 0; i < len; i++) {
-      let env = 1;
-      if (i < fade) env = i / fade;
-      else if (i > len - fade) env = (len - i) / fade;
-      voL[i0 + i] += clip.L[i] * gVo * env;
-      voR[i0 + i] += clip.R[i] * gVo * env;
-      // Smooth voiceover ducking envelope on background music
-      voDuck[i0 + i] = Math.max(voDuck[i0 + i], 0.58);
+  function buildVoiceTrack(folder, startOverrides = {}) {
+    const voL = new Float64Array(N), voR = new Float64Array(N), voDuck = new Float64Array(N);
+    const segs = [
+      [`${folder}/vo_01.wav`, startOverrides[1] ??  0.06],
+      [`${folder}/vo_02.wav`, startOverrides[2] ??  3.24],
+      [`${folder}/vo_03.wav`, startOverrides[3] ??  4.70],
+      [`${folder}/vo_04.wav`, startOverrides[4] ??  9.34],
+      [`${folder}/vo_05.wav`, startOverrides[5] ?? 16.10],
+      [`${folder}/vo_06.wav`, startOverrides[6] ?? 20.72],
+      [`${folder}/vo_07.wav`, startOverrides[7] ?? 28.08],
+      [`${folder}/vo_08.wav`, startOverrides[8] ?? 31.50],
+      [`${folder}/vo_09.wav`, startOverrides[9] ?? 36.82],
+      [`${folder}/vo_10.wav`, startOverrides[10] ?? 39.54],
+      [`${folder}/vo_11.wav`, startOverrides[11] ?? 42.95],
+    ];
+    for (const [vf, vt] of segs) {
+      const clip = loadSfx(vf);
+      if (!clip) continue;
+      let pk = 1e-6;
+      for (let i = 0; i < clip.L.length; i++) pk = Math.max(pk, Math.abs(clip.L[i]), Math.abs(clip.R[i]));
+      const gVo = Math.pow(10, -2.2 / 20) / pk;
+      const i0 = Math.max(0, Math.round(vt * SR));
+      const len = Math.min(N - i0, clip.L.length);
+      const fade = Math.min(Math.floor(0.015 * SR), Math.floor(len / 4));
+      for (let i = 0; i < len; i++) {
+        let env = 1;
+        if (i < fade) env = i / fade;
+        else if (i > len - fade) env = (len - i) / fade;
+        voL[i0 + i] += clip.L[i] * gVo * env;
+        voR[i0 + i] += clip.R[i] * gVo * env;
+        voDuck[i0 + i] = Math.max(voDuck[i0 + i], 0.58);
+      }
     }
+    return { voL, voR, voDuck };
   }
+  const voFull = buildVoiceTrack('vo', { 3: 4.72, 10: 39.56, 11: 43.05 });
+  const voUser = buildVoiceTrack('vo_user');
 
   // =========================================================================
   // 4. MASTERING HELPER: BALANCED MUSIC BED + SIDECHAIN + 35Hz HPF + LIMITER
@@ -375,7 +412,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     }
   }
 
-  function renderMasterWav(outFileName, { musicDb = -16.5, includeVoice = false, sfxGainDb = 0.0 } = {}) {
+  function renderMasterWav(outFileName, { bus = busFull, vo = null, musicDb = -16.5, sfxGainDb = 0.0 } = {}) {
     const musGain = Math.pow(10, musicDb / 20);
     const sfxGain = Math.pow(10, sfxGainDb / 20);
     const att = Math.exp(-1 / (0.008 * SR)), rel = Math.exp(-1 / (0.22 * SR));
@@ -386,20 +423,21 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
       const tSec = i / SR;
       const inSticker1 = tSec >= TL.hook.hookAudio[0] - 0.04 && tSec <= TL.hook.hookAudio[1] + 0.06;
       const inSticker2 = tSec >= TL.convert.soundBurst[0] - 0.04 && tSec <= TL.convert.soundBurst[1] + 0.08;
-      let target = Math.min(0.42, sidechain[i] * 0.65);
-      if (includeVoice && voDuck[i] > target) target = voDuck[i];
+      let target = Math.min(0.42, bus.sidechain[i] * 0.65);
+      if (vo && vo.voDuck[i] > target) target = vo.voDuck[i];
+      if (vo && tSec >= 45.2) target = Math.max(target, 0.58);
       if (inSticker1 || inSticker2) target = 0.90;
 
       env = target > env ? target + (env - target) * att : target + (env - target) * rel;
       const duck = 1 - env;
-      mixL[i] = musL[i] * musGain * duck + sfxL[i] * sfxGain + (includeVoice ? voL[i] : 0);
-      mixR[i] = musR[i] * musGain * duck + sfxR[i] * sfxGain + (includeVoice ? voR[i] : 0);
+      mixL[i] = musL[i] * musGain * duck + bus.sfxL[i] * sfxGain + (vo ? vo.voL[i] : 0);
+      mixR[i] = musR[i] * musGain * duck + bus.sfxR[i] * sfxGain + (vo ? vo.voR[i] : 0);
     }
 
     highPass35(mixL);
     highPass35(mixR);
 
-    // 4 ms Lookahead Brickwall Safety Limiter (-1.2 dBFS ceiling, NO artificial upward pumping!)
+    // 4 ms Lookahead Brickwall Safety Limiter (-1.2 dBFS ceiling)
     const ceil = Math.pow(10, -1.2 / 20);
     const blk = Math.floor(SR / 1000);
     const nb = Math.ceil(N / blk);
@@ -428,7 +466,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     }
 
     const fadeInSamples = Math.floor(0.04 * SR);
-    const fadeOutSamples = Math.floor(0.85 * SR);
+    const fadeOutSamples = Math.floor(1.15 * SR);
     for (let i = 0; i < N; i++) {
       const bf = i / blk, b0 = Math.min(nb - 1, Math.floor(bf)), b1 = Math.min(nb - 1, b0 + 1);
       let g = gCurve[b0] + (gCurve[b1] - gCurve[b0]) * (bf - b0);
@@ -459,15 +497,17 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(path.join(OUT_DIR, outFileName), wavBuf);
   }
 
-  // 1) Normal version master (`stems/mix.wav`): low & balanced MONTAGEM ALQUIMIA (-16.5 dBFS) + crisp UI SFX + sticker audio
-  renderMasterWav('mix.wav', { musicDb: -16.5, includeVoice: false, sfxGainDb: 2.2 });
+  // 1) Full/Owner versions (`stems/mix.wav` & `stems/mix_tiktok.wav`)
+  renderMasterWav('mix.wav',             { bus: busFull, vo: null,   musicDb: -16.5, sfxGainDb: 2.0 });
+  renderMasterWav('mix_tiktok.wav',      { bus: busFull, vo: voFull, musicDb: -18.5, sfxGainDb: 1.4 });
 
-  // 2) TikTok Narrated version master (`stems/mix_tiktok.wav`): Spanish creator narration + soft MONTAGEM ALQUIMIA (-18.5 dBFS) + UI SFX + sticker audio
-  renderMasterWav('mix_tiktok.wav', { musicDb: -18.5, includeVoice: true, sfxGainDb: 1.5 });
+  // 2) Public/User versions — ZERO Discord/ready (`stems/mix_user.wav` & `stems/mix_user_tiktok.wav`)
+  renderMasterWav('mix_user.wav',        { bus: busUser, vo: null,   musicDb: -16.5, sfxGainDb: 2.0 });
+  renderMasterWav('mix_user_tiktok.wav', { bus: busUser, vo: voUser, musicDb: -18.5, sfxGainDb: 1.4 });
 
   cues.sort((a, b) => parseFloat(a[0]) - parseFloat(b[0]));
   const csvRows = ['segundo,que_suena', ...cues.map(([s, d]) => `${s},"${String(d).replace(/"/g, '""')}"`)];
   fs.writeFileSync(path.join(HERE, 'cues.csv'), csvRows.join('\n') + '\n', 'utf8');
 
-  console.log(`  Audio master OK   stems/mix.wav & stems/mix_tiktok.wav (${DUR.toFixed(1)} s · 48 kHz stereo · MONTAGEM ALQUIMIA + ${cues.length} SFX)`);
+  console.log(`  Audio master OK   mix.wav, mix_tiktok.wav, mix_user.wav, mix_user_tiktok.wav (${DUR.toFixed(1)} s · 48 kHz stereo)`);
 })();

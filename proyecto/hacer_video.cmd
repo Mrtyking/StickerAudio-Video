@@ -60,20 +60,23 @@ echo         %OK%OK%R%  Listo
 
 echo.
 echo   %C1%[3/4]%R% Calidad y Formato
-echo         %B%1%R%  1080p 60 fps Horizontal (16:9)       %DIM%recomendado, sin voz%R%
-echo         %B%2%R%  TikTok 1080x1920 60 fps (9:16 + Voz) %DIM%vertical nativo narrado%R%
-echo         %B%3%R%  1080p 60 fps Ultra (16:9)            %DIM%el doble de muestras de movimiento%R%
-echo         %B%4%R%  4K 60 fps Horizontal (16:9)          %DIM%maxima nitidez%R%
-echo         %B%5%R%  Vista previa 540p                    %DIM%para revisar cambios, muy rapido%R%
+echo         %B%1%R%  Como Funciona - TikTok 9:16 + Voz     %DIM%recomendado para usuarios (links TikTok/IG + videos)%R%
+echo         %B%2%R%  Como Funciona - Horizontal 16:9       %DIM%sin voz, enfocado en usuarios (sin Discord/ready)%R%
+echo         %B%3%R%  Completa Bot - Horizontal 16:9        %DIM%incluye panel Discord + /ready%R%
+echo         %B%4%R%  Completa Bot - TikTok 9:16 + Voz      %DIM%vertical narrado con panel Discord%R%
+echo         %B%5%R%  4K 60 fps Como Funciona (16:9)        %DIM%maxima nitidez%R%
+echo         %B%6%R%  Vista previa 540p                     %DIM%para revisar cambios, muy rapido%R%
 echo.
-set "FMT=h"
-set "MIX=stems\mix.wav"
-choice /c 12345 /n /t 20 /d 1 /m "        Elige 1-5 (en 20 s se elige 1): "
-if errorlevel 5 (set "SCALE=0.5" & set "SUB=2" & set "NAME=stickeraudio_vista_previa_540p.mp4" & set "QN=Vista previa 540p" & goto q_ok)
-if errorlevel 4 (set "SCALE=2" & set "SUB=8" & set "NAME=stickeraudio_promo_4K.mp4" & set "QN=4K 60 fps" & goto q_ok)
-if errorlevel 3 (set "SCALE=1" & set "SUB=16" & set "NAME=stickeraudio_promo_1080p_ultra.mp4" & set "QN=1080p 60 fps Ultra" & goto q_ok)
-if errorlevel 2 (set "FMT=v" & set "MIX=stems\mix_tiktok.wav" & set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_tiktok_1080x1920.mp4" & set "QN=TikTok Vertical 1080x1920 60 fps + Voz" & goto q_ok)
-set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_promo_1080p.mp4" & set "QN=1080p 60 fps"
+set "FMT=v"
+set "MODE=user"
+set "MIX=stems\mix_user_tiktok.wav"
+choice /c 123456 /n /t 20 /d 1 /m "        Elige 1-6 (en 20 s se elige 1): "
+if errorlevel 6 (set "FMT=h" & set "MODE=user" & set "MIX=stems\mix_user.wav" & set "SCALE=0.5" & set "SUB=2" & set "NAME=stickeraudio_vista_previa_540p.mp4" & set "QN=Vista previa 540p" & goto q_ok)
+if errorlevel 5 (set "FMT=h" & set "MODE=user" & set "MIX=stems\mix_user.wav" & set "SCALE=2" & set "SUB=8" & set "NAME=stickeraudio_como_funciona_4K.mp4" & set "QN=4K 60 fps Como Funciona" & goto q_ok)
+if errorlevel 4 (set "FMT=v" & set "MODE=full" & set "MIX=stems\mix_tiktok.wav" & set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_tiktok_1080x1920.mp4" & set "QN=Completa TikTok 1080x1920 60 fps + Voz" & goto q_ok)
+if errorlevel 3 (set "FMT=h" & set "MODE=full" & set "MIX=stems\mix.wav" & set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_promo_1080p.mp4" & set "QN=Completa Horizontal 1080p 60 fps" & goto q_ok)
+if errorlevel 2 (set "FMT=h" & set "MODE=user" & set "MIX=stems\mix_user.wav" & set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_como_funciona_1080p.mp4" & set "QN=Como Funciona Horizontal 1080p 60 fps" & goto q_ok)
+set "FMT=v" & set "MODE=user" & set "MIX=stems\mix_user_tiktok.wav" & set "SCALE=1" & set "SUB=8" & set "NAME=stickeraudio_como_funciona_tiktok_1080x1920.mp4" & set "QN=Como Funciona TikTok 1080x1920 60 fps + Voz"
 :q_ok
 
 set /a W=%NUMBER_OF_PROCESSORS%/3
@@ -87,7 +90,7 @@ echo.
 echo   %C1%[4/4]%R% Render  %DIM%- %QN%%R%
 echo         %DIM%No apagues ni suspendas el PC. Si lo cierras, vuelve a abrirlo y sigue donde se quedo.%R%
 echo.
-node render.js "%TMPD%\sin_audio.mp4" --fmt %FMT% --gpu --scale %SCALE% --sub %SUB% --workers %W% 2>>"%LOG%" || goto fail
+node render.js "%TMPD%\sin_audio.mp4" --fmt %FMT% --mode %MODE% --gpu --scale %SCALE% --sub %SUB% --workers %W% 2>>"%LOG%" || goto fail
 if not exist "%TMPD%\sin_audio.mp4" (
   echo.
   echo         Se quedo a medias. Vuelve a abrir el .bat para terminarlo.

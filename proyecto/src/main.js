@@ -1,16 +1,18 @@
 // StickerAudio Promo — WebGL2 3D Studio + Bokeh DOF + Dual-Kawase Bloom + Sub-frame Motion Blur + GPU BT.709 YUV420p
 import * as THREE from 'three';
-import { FPS, DUR, TL, WORDS, darkAt } from './timeline.js';
+import { FPS, DUR, TL, WORDS, WORDS_USER, darkAt } from './timeline.js';
 import { E, clamp, lerp, prog, hash, sora, mixRGBA } from './lib.js';
 import {
-  IPHONE_DEF, ORBIT_BADGES_META, makeBadgeDef,
+  IPHONE_DEF, ORBIT_BADGES_META, ORBIT_BADGES_USER, makeBadgeDef,
   CMD_BAR_DEF, DISCORD_WIN_DEF, LIFT_QR_DEF, LIFT_PAIR_DEF,
+  USER_LINK_BAR_DEF, USER_LINK_WIN_DEF, LIFT_CLEAN_VIDEO_DEF, LIFT_LINK_STICKER_DEF,
   setSceneImages,
 } from './scenes_3d.js';
 import { drawMasterOverlay, setOverlayAssets } from './scenes_2d.js';
 
 const Q = new URLSearchParams(location.search);
 const VERT = Q.get('fmt') === 'v';
+const USER_MODE = Q.get('mode') === 'user';
 const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
 const RW = Math.round(W * PX), RH = Math.round(H * PX);
 THREE.ColorManagement.enabled = false;
@@ -98,12 +100,13 @@ floor.renderOrder = -95;
 scene.add(floor);
 
 // Giant drifting background word in 3D space
+const ACTIVE_WORDS = USER_MODE ? WORDS_USER : WORDS;
 const bgWordDef = {
   w: 3800, h: 800, tex: 1,
   draw(ctx, t) {
     let k = 0;
-    for (let i = 0; i < WORDS.length; i++) if (t >= WORDS[i][0]) k = i;
-    const cur = WORDS[k], prev = k > 0 ? WORDS[k - 1] : null;
+    for (let i = 0; i < ACTIVE_WORDS.length; i++) if (t >= ACTIVE_WORDS[i][0]) k = i;
+    const cur = ACTIVE_WORDS[k], prev = k > 0 ? ACTIVE_WORDS[k - 1] : null;
     const p = E.inOut(prog(t, cur[0], cur[0] + 0.55));
     const D = darkAt(t);
     const paint = (s, a, dy) => {
@@ -129,15 +132,15 @@ wordP.group.scale.setScalar(VERT ? 0.88 : 1.72);
 
 // Act 2: 3D Titanium iPhone + 6 Orbiting Glass Badges
 const phoneP = new Panel(IPHONE_DEF, { pos: [0, -1.2, 0], dyn: [4.55, 9.25], vis: [4.55, 9.25], margin: 50 });
-const badgePanels = ORBIT_BADGES_META.map(meta => {
+const badgePanels = (USER_MODE ? ORBIT_BADGES_USER : ORBIT_BADGES_META).map(meta => {
   const p = new Panel(makeBadgeDef(meta), { pos: meta.pos, rot: meta.rot, dyn: [4.9, 5.2], vis: [4.95, 9.25], margin: 30 });
   p.meta = meta;
   return p;
 });
 
-// Act 3 & Act 8: Macro /setuppanel bar, Full 3D Discord Window + Floor Reflection, and 2 Pop-out 3D Cards
-const cmdP = new Panel(CMD_BAR_DEF, { pos: [0, 0.2, 1.5], dyn: [9.20, 10.55], vis: [9.20, 10.55], margin: 40 });
-const discordP = new Panel(DISCORD_WIN_DEF, { pos: [0, 0, 0], dyn: [10.20, 39.45], vis: [10.20, 39.45], margin: 90 });
+// Act 3: Macro input bar, Full 3D Window + Floor Reflection, and 2 Pop-out 3D Cards
+const cmdP = new Panel(USER_MODE ? USER_LINK_BAR_DEF : CMD_BAR_DEF, { pos: [0, 0.2, 1.5], dyn: [9.20, 10.55], vis: [9.20, 10.55], margin: 40 });
+const discordP = new Panel(USER_MODE ? USER_LINK_WIN_DEF : DISCORD_WIN_DEF, { pos: [0, 0, 0], dyn: [10.20, 39.45], vis: [10.20, 39.45], margin: 90 });
 
 const refl = new THREE.Mesh(
   discordP.geo,
@@ -157,8 +160,8 @@ refl.position.y = 2 * FY;
 refl.renderOrder = -60;
 scene.add(refl);
 
-const liftQrP = new Panel(LIFT_QR_DEF, { dyn: [12.65, 15.95], vis: [12.65, 15.95], margin: 40 });
-const liftPairP = new Panel(LIFT_PAIR_DEF, { dyn: [13.75, 15.95], vis: [13.75, 15.95], margin: 40 });
+const liftQrP = new Panel(USER_MODE ? LIFT_CLEAN_VIDEO_DEF : LIFT_QR_DEF, { dyn: [12.65, 15.95], vis: [12.65, 15.95], margin: 40 });
+const liftPairP = new Panel(USER_MODE ? LIFT_LINK_STICKER_DEF : LIFT_PAIR_DEF, { dyn: [13.75, 15.95], vis: [13.75, 15.95], margin: 40 });
 
 const PANELS = [wordP, phoneP, ...badgePanels, cmdP, discordP, liftQrP, liftPairP];
 
@@ -433,7 +436,7 @@ function drawOverlay(t) {
   octx.save();
   const k = kick(t) * 6.5;
   if (k > 0.05) octx.translate(Math.sin(t * 92) * k, Math.cos(t * 78) * k * 0.7);
-  drawMasterOverlay(octx, t, VERT);
+  drawMasterOverlay(octx, t, VERT, USER_MODE);
   octx.restore();
   ovTex.needsUpdate = true;
 }

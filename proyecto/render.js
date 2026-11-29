@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const SCALE = +opt('scale', 1), SUB = +opt('sub', 4), WORKERS = +opt('workers', 2), FMT = opt('fmt', 'h');
+const SCALE = +opt('scale', 1), SUB = +opt('sub', 4), WORKERS = +opt('workers', 2), FMT = opt('fmt', 'h'), MODE = opt('mode', 'full');
 const IS_VERT = FMT === 'v';
 const ROOT = __dirname;
 const GPU = args.includes('--gpu') || (!args.includes('--cpu') && process.platform !== 'linux');
@@ -89,7 +89,7 @@ async function openPage(port) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[page error]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/stickeraudio.html?fmt=${FMT}&scale=${SCALE}&sub=${SUB}`);
+  await page.goto(`http://127.0.0.1:${port}/stickeraudio.html?fmt=${FMT}&mode=${MODE}&scale=${SCALE}&sub=${SUB}`);
   await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
 
   if (!shown) {
@@ -133,7 +133,7 @@ const pickEncoder = () => new Promise(res => {
     fs.mkdirSync(dir, { recursive: true });
     const { browser, page } = await openPage(port);
     const skipIdx = new Set();
-    args.forEach((a, idx) => { if (a === '--scale' || a === '--sub' || a === '--workers' || a === '--enc' || a === '--fmt') { skipIdx.add(idx); skipIdx.add(idx + 1); } });
+    args.forEach((a, idx) => { if (a === '--scale' || a === '--sub' || a === '--workers' || a === '--enc' || a === '--fmt' || a === '--mode') { skipIdx.add(idx); skipIdx.add(idx + 1); } });
     const stamps = args.slice(2).filter((a, idx) => !skipIdx.has(idx + 2) && !a.startsWith('--') && !isNaN(+a));
     for (const ts of stamps) {
       const t0 = Date.now();
@@ -170,7 +170,7 @@ const pickEncoder = () => new Promise(res => {
   const ENC = await pickEncoder();
   console.log(`  Codificador       ${ENC === 'nvenc' ? 'NVENC (en la tarjeta grafica)' : 'x264 (en el procesador)'}`);
   h.update(fs.readFileSync(path.join(ROOT, 'stickeraudio.html')));
-  h.update(`${FMT}|${SCALE}|${SUB}|${CH}|${ENC}`);
+  h.update(`${FMT}|${MODE}|${SCALE}|${SUB}|${CH}|${ENC}`);
   const sig = h.digest('hex'), sigFile = path.join(tmp, 'firma.txt');
   if (!fs.existsSync(sigFile) || fs.readFileSync(sigFile, 'utf8') !== sig) {
     for (const f of fs.readdirSync(tmp)) fs.rmSync(path.join(tmp, f), { force: true, recursive: true });
